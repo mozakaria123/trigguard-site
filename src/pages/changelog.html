@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>TrigGuard Changelog — Protocol & Platform Updates</title>
+  <meta name="description" content="TrigGuard changelog. Protocol versions, API updates, platform improvements, and security patches.">
+
+  <link rel="icon" type="image/x-icon" href="/favicon/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png">
+  <meta name="theme-color" content="#050505">
+  <link rel="canonical" href="https://trigguardai.com/changelog">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://trigguardai.com/changelog">
+  <meta property="og:title" content="TrigGuard Changelog">
+  <meta property="og:description" content="Protocol versions, API updates, platform improvements.">
+  <meta property="og:image" content="https://trigguardai.com/og/changelog.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TrigGuard Changelog">
+  <meta name="twitter:description" content="Protocol and platform updates.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-mono/style.css" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/main.css">
+  <style>
+    .changelog-content {
+      max-width: 800px;
+    }
+    .changelog-entry {
+      margin-bottom: 64px;
+      padding-bottom: 64px;
+      border-bottom: 1px solid var(--line);
+    }
+    .changelog-entry:last-child {
+      border-bottom: none;
+    }
+    .changelog-header {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .changelog-version {
+      font-family: var(--mono);
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--white);
+    }
+    .changelog-date {
+      font-family: var(--mono);
+      font-size: 0.875rem;
+      color: var(--steel);
+    }
+    .changelog-tag {
+      font-family: var(--mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.08em;
+      padding: 4px 8px;
+      border-radius: 3px;
+      margin-left: 8px;
+    }
+    .changelog-tag.protocol {
+      background: rgba(255,59,48,0.15);
+      color: var(--signal);
+    }
+    .changelog-tag.api {
+      background: #1a4030;
+      color: #66ddaa;
+    }
+    .changelog-tag.platform {
+      background: #203355;
+      color: #99ccff;
+    }
+    .changelog-tag.security {
+      background: #553d1a;
+      color: #ffcc77;
+    }
+    .changelog-summary {
+      font-size: 1.0625rem;
+      color: var(--white);
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+    .changelog-section {
+      margin-bottom: 24px;
+    }
+    .changelog-section h3 {
+      font-size: 0.8125rem;
+      color: var(--steel);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .changelog-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .changelog-list li {
+      padding: 8px 0 8px 24px;
+      position: relative;
+      color: var(--steel);
+      font-size: 0.9375rem;
+    }
+    .changelog-list li::before {
+      content: '→';
+      position: absolute;
+      left: 0;
+      color: var(--signal);
+      font-family: var(--mono);
+    }
+    .changelog-list code {
+      font-family: var(--mono);
+      font-size: 0.8125rem;
+      background: var(--panel);
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+    .changelog-filter {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 48px;
+      flex-wrap: wrap;
+    }
+    .changelog-filter-btn {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      padding: 8px 16px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--steel);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .changelog-filter-btn:hover {
+      border-color: var(--steel);
+      color: var(--white);
+    }
+    .changelog-filter-btn.active {
+      border-color: var(--signal);
+      color: var(--signal);
+    }
+    .subscribe-changelog {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 24px;
+      margin-bottom: 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .subscribe-changelog p {
+      font-size: 0.9375rem;
+      margin: 0;
+    }
+    .subscribe-changelog a {
+      font-family: var(--mono);
+      font-size: 0.8125rem;
+      color: var(--signal);
+      text-decoration: none;
+    }
+    .subscribe-changelog a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="container">
+      <div class="logo-container">
+        <a href="/">
+          <img src="/images/logo.png" alt="TrigGuard" width="36" height="36" class="logo-img">
+        </a>
+        <div class="logo-meta">
+          <span class="logo-name">TRIGGUARD</span>
+          <span class="logo-divider"></span>
+          <span class="logo-rev">CHANGELOG</span>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="/">home</a>
+        <a href="/protocol">protocol</a>
+        <a href="/architecture">architecture</a>
+        <a href="/docs">docs</a>
+        <a href="/changelog" class="active">changelog</a>
+        <a href="/pricing">pricing</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>Changelog</h1>
+      <p>Protocol versions, API updates, and platform improvements.</p>
+    </div>
+  </section>
+
+  <main class="page-content">
+    <div class="container">
+      <div class="changelog-content">
+
+        <div class="subscribe-changelog">
+          <p>Subscribe to changelog updates via RSS or email.</p>
+          <a href="/changelog.rss">RSS Feed →</a>
+        </div>
+
+        <div class="changelog-filter">
+          <button class="changelog-filter-btn active">All</button>
+          <button class="changelog-filter-btn">Protocol</button>
+          <button class="changelog-filter-btn">API</button>
+          <button class="changelog-filter-btn">Platform</button>
+          <button class="changelog-filter-btn">Security</button>
+        </div>
+
+        <!-- v1.0.0 -->
+        <article class="changelog-entry">
+          <div class="changelog-header">
+            <span class="changelog-version">v1.0.0</span>
+            <span class="changelog-date">March 13, 2026</span>
+            <span class="changelog-tag protocol">PROTOCOL</span>
+          </div>
+          <p class="changelog-summary">Initial public release of the TrigGuard Execution Authorization Protocol.</p>
+          
+          <div class="changelog-section">
+            <h3>Protocol</h3>
+            <ul class="changelog-list">
+              <li>Published <code>TG-EXECUTION-AUTH-01</code> specification</li>
+              <li>Published <code>TG-RECEIPT-SCHEMA</code> specification</li>
+              <li>Published <code>TG-KEY-DISCOVERY</code> specification</li>
+              <li>Ed25519 signatures for all receipts</li>
+              <li>Three decision types: PERMIT, BLOCK, SILENCE</li>
+            </ul>
+          </div>
+          
+          <div class="changelog-section">
+            <h3>API</h3>
+            <ul class="changelog-list">
+              <li><code>POST /execute</code> — Request authorization for irreversible actions</li>
+              <li><code>GET /.well-known/trigguard/keys.json</code> — Public key discovery</li>
+              <li>Idempotency key support for safe retries</li>
+              <li>Structured error responses with request IDs</li>
+            </ul>
+          </div>
+          
+          <div class="changelog-section">
+            <h3>Surfaces</h3>
+            <ul class="changelog-list">
+              <li><code>deploy.*</code> — Production deployments and releases</li>
+              <li><code>infra.*</code> — Infrastructure changes (Terraform, Pulumi)</li>
+              <li><code>data.*</code> — Data exports and migrations</li>
+              <li><code>secrets.*</code> — Secrets access and rotation</li>
+            </ul>
+          </div>
+          
+          <div class="changelog-section">
+            <h3>Documentation</h3>
+            <ul class="changelog-list">
+              <li>Complete API reference documentation</li>
+              <li>Integration examples for GitHub Actions, Terraform, REST API</li>
+              <li>Offline verification guide</li>
+              <li>Security policy and responsible disclosure</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- v0.9.0 -->
+        <article class="changelog-entry">
+          <div class="changelog-header">
+            <span class="changelog-version">v0.9.0</span>
+            <span class="changelog-date">February 28, 2026</span>
+            <span class="changelog-tag api">API</span>
+          </div>
+          <p class="changelog-summary">Release candidate. Final API stabilization before v1.0.</p>
+          
+          <div class="changelog-section">
+            <h3>Changes</h3>
+            <ul class="changelog-list">
+              <li>Stabilized receipt schema — no breaking changes expected</li>
+              <li>Added <code>expires_at</code> field to PERMIT responses</li>
+              <li>Added <code>policy_id</code> field to BLOCK responses</li>
+              <li>Improved error messages for invalid surface identifiers</li>
+            </ul>
+          </div>
+          
+          <div class="changelog-section">
+            <h3>Deprecations</h3>
+            <ul class="changelog-list">
+              <li>Deprecated <code>result</code> field — use <code>decision</code> instead</li>
+              <li>Legacy key format will be removed in v1.1</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- v0.8.0 -->
+        <article class="changelog-entry">
+          <div class="changelog-header">
+            <span class="changelog-version">v0.8.0</span>
+            <span class="changelog-date">February 14, 2026</span>
+            <span class="changelog-tag security">SECURITY</span>
+          </div>
+          <p class="changelog-summary">Key rotation infrastructure and enhanced verification.</p>
+          
+          <div class="changelog-section">
+            <h3>Security</h3>
+            <ul class="changelog-list">
+              <li>Implemented quarterly key rotation schedule</li>
+              <li>Added key status field (<code>active</code>, <code>revoked</code>)</li>
+              <li>90-day overlap period during key transitions</li>
+              <li>Published security.txt at well-known endpoint</li>
+            </ul>
+          </div>
+          
+          <div class="changelog-section">
+            <h3>API</h3>
+            <ul class="changelog-list">
+              <li>Added <code>cache_ttl</code> to keys.json response</li>
+              <li>Key discovery endpoint now returns CORS headers</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- v0.7.0 -->
+        <article class="changelog-entry">
+          <div class="changelog-header">
+            <span class="changelog-version">v0.7.0</span>
+            <span class="changelog-date">January 30, 2026</span>
+            <span class="changelog-tag platform">PLATFORM</span>
+          </div>
+          <p class="changelog-summary">Dashboard beta and receipt verification tools.</p>
+          
+          <div class="changelog-section">
+            <h3>Platform</h3>
+            <ul class="changelog-list">
+              <li>Dashboard beta release at app.trigguard.com</li>
+              <li>Organization and team management</li>
+              <li>API key management with scopes</li>
+              <li>Receipt verification tool in browser</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- Footer note -->
+        <p style="font-family: var(--mono); font-size: 0.8125rem; color: var(--steel); margin-top: 48px;">
+          Earlier versions available in the <a href="https://github.com/trigguard/protocol" style="color: var(--signal);">protocol repository</a>.
+        </p>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-col">
+          <span class="footer-label">Protocol</span>
+          <a href="/protocol">Overview</a>
+          <a href="/architecture">Architecture</a>
+          <a href="/docs">Documentation</a>
+          <a href="/api">API Reference</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-label">Resources</span>
+          <a href="/examples">Examples</a>
+          <a href="/pricing">Pricing</a>
+          <a href="/changelog">Changelog</a>
+          <a href="/status">Status</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-label">Company</span>
+          <a href="/security">Security</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/contact">Contact</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-label">Contact</span>
+          <a href="mailto:security@trigguardai.com">security@trigguardai.com</a>
+          <a href="mailto:legal@trigguardai.com">legal@trigguardai.com</a>
+          <a href="mailto:abuse@trigguardai.com">abuse@trigguardai.com</a>
+          <a href="mailto:press@trigguardai.com">press@trigguardai.com</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 TrigGuard AI Ltd.</span>
+        <span class="footer-notice">This site does not use tracking cookies or analytics.</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

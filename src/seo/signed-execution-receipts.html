@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>Signed Execution Receipts — Cryptographic Proof of Authorization</title>
+  <meta name="description" content="TrigGuard produces Ed25519 signed receipts for every authorization decision. Verify offline. Store forever. Compliance-ready audit trail for every execution.">
+
+  <link rel="icon" type="image/x-icon" href="/favicon/favicon.ico">
+  <meta name="theme-color" content="#050505">
+  <link rel="canonical" href="https://trigguardai.com/signed-execution-receipts">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://trigguardai.com/signed-execution-receipts">
+  <meta property="og:title" content="Signed Execution Receipts — Cryptographic Proof of Authorization">
+  <meta property="og:description" content="Ed25519 signed receipts for every execution authorization. Verify offline. Audit forever.">
+  <meta property="og:image" content="https://trigguardai.com/og/signed-receipts.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-mono/style.css" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/main.css">
+</head>
+<body>
+
+  <header class="header">
+    <div class="container">
+      <div class="logo-container">
+        <a href="/">
+          <img src="/images/logo.png" alt="TrigGuard" width="36" height="36" class="logo-img">
+        </a>
+        <div class="logo-meta">
+          <span class="logo-name">TRIGGUARD</span>
+          <span class="logo-divider"></span>
+          <span class="logo-rev">RECEIPTS</span>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="/">home</a>
+        <a href="/protocol">protocol</a>
+        <a href="/architecture">architecture</a>
+        <a href="/docs">docs</a>
+        <a href="/verify">verify</a>
+        <a href="/pricing">pricing</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>Signed Execution Receipts</h1>
+      <p>Every authorization decision produces a cryptographically signed receipt. Verify offline. Store forever.</p>
+    </div>
+  </section>
+
+  <main class="page-content">
+    <div class="container">
+
+      <section class="section" style="padding: 60px 0; background: transparent; border-top: none;">
+        <h2>What is a Receipt?</h2>
+        <p>A TrigGuard receipt is a JSON document containing the authorization decision, signed with Ed25519. Receipts are self-contained — you can verify them without contacting TrigGuard.</p>
+
+        <div class="code-example" style="margin-top: 32px;">
+          <pre><code>{
+  "receipt_id": "tg_rcpt_7f3a9c2b1d4e5f6a",
+  "decision": "PERMIT",
+  "surface": "deploy.release",
+  "action": "promote-to-production",
+  "timestamp": "2026-03-13T14:22:00.000Z",
+  "expires_at": "2026-03-13T14:32:00.000Z",
+  "context_hash": "sha256:abc123...",
+  "key_id": "tg_key_2026_03",
+  "signature": "ed25519:jK8sPq2R..."
+}</code></pre>
+        </div>
+      </section>
+
+      <section class="section" style="padding: 80px 0;">
+        <h2>Receipt Properties</h2>
+
+        <div class="system-matrix" style="margin-top: 32px;">
+          <div class="matrix-row">
+            <span class="matrix-label">Immutable</span>
+            <span class="matrix-value">Cannot be modified after issuance</span>
+          </div>
+          <div class="matrix-row">
+            <span class="matrix-label">Self-Contained</span>
+            <span class="matrix-value">All data needed for verification included</span>
+          </div>
+          <div class="matrix-row">
+            <span class="matrix-label">Offline Verifiable</span>
+            <span class="matrix-value">No network call to TrigGuard required</span>
+          </div>
+          <div class="matrix-row">
+            <span class="matrix-label">Tamper-Evident</span>
+            <span class="matrix-value">Any modification invalidates the signature</span>
+          </div>
+          <div class="matrix-row">
+            <span class="matrix-label">Time-Bound</span>
+            <span class="matrix-value">Receipts expire after configurable TTL</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" style="padding: 80px 0;">
+        <h2>Verification</h2>
+        <p>Verify receipts using public keys published at <code>/.well-known/trigguard/keys.json</code>. Cache keys locally for air-gapped verification.</p>
+
+        <div class="code-example" style="margin-top: 32px;">
+          <pre><code><span class="code-comment"># Verify with CLI</span>
+tg verify --receipt receipt.json
+
+<span class="code-comment"># Verify with cURL + jq</span>
+KEYS=$(curl -s https://api.trigguard.com/.well-known/trigguard/keys.json)
+# ... verify signature against keys
+
+<span class="code-comment"># Output</span>
+✓ Signature valid
+✓ Receipt not expired
+✓ Key ID: tg_key_2026_03 (active)</code></pre>
+        </div>
+      </section>
+
+      <section class="section" style="padding: 80px 0;">
+        <h2>Compliance Use Cases</h2>
+
+        <div class="spec-grid" style="margin-top: 40px;">
+          <div class="spec-item">
+            <h3>Change Management</h3>
+            <p>Prove who authorized changes to production systems and when.</p>
+          </div>
+          <div class="spec-item">
+            <h3>Access Control</h3>
+            <p>Document authorization for secrets access and sensitive operations.</p>
+          </div>
+          <div class="spec-item">
+            <h3>Incident Response</h3>
+            <p>Reconstruct timeline of authorized actions during incidents.</p>
+          </div>
+          <div class="spec-item">
+            <h3>Audit Trail</h3>
+            <p>Export receipts for SOC 2, ISO 27001, FedRAMP, or internal audits.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" style="padding: 80px 0;">
+        <h2>Storage Best Practices</h2>
+        <p>Store receipts as immutable artifacts alongside your deployment records.</p>
+
+        <div class="verify-block" style="margin-top: 32px;">
+          <h3>Recommended Storage</h3>
+          <p>S3 with object lock, GCS with retention policy, or append-only logging systems. Keep receipts for as long as you keep deployment records — typically 7+ years for compliance.</p>
+        </div>
+      </section>
+
+      <section class="section" style="padding: 80px 0 120px;">
+        <h2>Try Receipt Verification</h2>
+        <p>Paste a receipt and verify it in your browser. No data sent to TrigGuard.</p>
+
+        <div class="hero-ctas" style="margin-top: 32px;">
+          <a href="/verify" class="cta-primary">Verify a Receipt</a>
+          <a href="/protocol" class="cta-secondary">Protocol Spec</a>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-logo">
+          <img src="/images/logo.png" alt="TrigGuard" width="28" height="28" class="logo-img">
+          <span>TrigGuard</span>
+        </div>
+      </div>
+      <div class="footer-columns">
+        <div class="footer-col">
+          <div class="footer-col-title">Product</div>
+          <a href="/">Home</a>
+          <a href="/protocol">Protocol</a>
+          <a href="/surfaces">Surfaces</a>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Use Cases</div>
+          <a href="/deployment-authorization">Deploy Authorization</a>
+          <a href="/infrastructure-change-approval">Infra Approval</a>
+          <a href="/signed-execution-receipts">Signed Receipts</a>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Company</div>
+          <a href="/contact">Contact</a>
+          <a href="mailto:contact@trigguardai.com">contact@trigguardai.com</a>
+        </div>
+      </div>
+      <div class="footer-info">
+        <p>&copy; 2026 TrigGuard AI Limited</p>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

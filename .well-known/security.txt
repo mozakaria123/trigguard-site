@@ -1,0 +1,6 @@
+Contact: mailto:security@trigguardai.com
+Contact: mailto:abuse@trigguardai.com
+Expires: 2027-01-01T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://www.trigguardai.com/.well-known/security.txt
+Policy: https://www.trigguardai.com/security

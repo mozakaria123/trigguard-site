@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TG-EXECUTION-AUTH-01 — TrigGuard Protocol Specification</title>
+  <meta name="description" content="Formal specification for the TrigGuard Execution Authorization Protocol. RFC-style documentation for POST /execute, signed receipts, and offline verification.">
+  
+  <link rel="icon" type="image/x-icon" href="/favicon/favicon.ico">
+  <link rel="canonical" href="https://trigguardai.com/docs/protocol/TG-EXECUTION-AUTH-01">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-mono/style.css" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/main.css">
+  <style>
+    .spec-doc { max-width: 800px; margin: 0 auto; padding: 40px 20px 120px; }
+    .spec-header { border-bottom: 1px solid var(--steel); padding-bottom: 40px; margin-bottom: 40px; }
+    .spec-title { font-size: 2rem; font-weight: 600; color: var(--white); margin-bottom: 16px; }
+    .spec-subtitle { color: var(--steel); font-size: 1.125rem; margin-bottom: 24px; }
+    .spec-meta { display: flex; gap: 24px; flex-wrap: wrap; font-family: var(--mono); font-size: 0.875rem; color: var(--steel); }
+    .spec-meta-item { display: flex; gap: 8px; }
+    .spec-meta-label { color: var(--signal); }
+    .spec-section { margin-bottom: 48px; }
+    .spec-section h2 { font-size: 1.25rem; color: var(--white); margin-bottom: 16px; border-bottom: 1px solid var(--panel); padding-bottom: 8px; }
+    .spec-section h3 { font-size: 1rem; color: var(--white); margin: 24px 0 12px; }
+    .spec-section p { color: var(--steel); line-height: 1.7; margin-bottom: 16px; }
+    .spec-section ul, .spec-section ol { color: var(--steel); margin: 16px 0; padding-left: 24px; }
+    .spec-section li { margin-bottom: 8px; line-height: 1.6; }
+    .spec-table { width: 100%; border-collapse: collapse; margin: 16px 0 24px; font-size: 0.875rem; }
+    .spec-table th, .spec-table td { text-align: left; padding: 12px; border: 1px solid var(--panel); }
+    .spec-table th { background: var(--panel); color: var(--white); font-weight: 500; }
+    .spec-table td { color: var(--steel); }
+    .spec-table code { background: var(--foundation); padding: 2px 6px; border-radius: 3px; font-family: var(--mono); font-size: 0.8125rem; }
+    .spec-code { background: var(--panel); border: 1px solid #1a1a1a; border-radius: 6px; padding: 20px; margin: 16px 0 24px; overflow-x: auto; }
+    .spec-code pre { margin: 0; font-family: var(--mono); font-size: 0.8125rem; line-height: 1.6; color: var(--white); }
+    .spec-code .comment { color: var(--steel); }
+    .spec-diagram { background: var(--panel); border: 1px solid #1a1a1a; border-radius: 6px; padding: 24px; margin: 16px 0 24px; font-family: var(--mono); font-size: 0.8125rem; line-height: 1.5; color: var(--steel); white-space: pre; overflow-x: auto; }
+    .spec-nav { display: flex; gap: 16px; margin-top: 40px; padding-top: 40px; border-top: 1px solid var(--panel); }
+    .spec-nav a { color: var(--signal); text-decoration: none; font-family: var(--mono); font-size: 0.875rem; }
+    .spec-nav a:hover { text-decoration: underline; }
+    .spec-toc { background: var(--panel); border-radius: 6px; padding: 24px; margin-bottom: 40px; }
+    .spec-toc-title { font-size: 0.875rem; color: var(--steel); margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .spec-toc ol { margin: 0; padding-left: 20px; }
+    .spec-toc li { margin-bottom: 8px; }
+    .spec-toc a { color: var(--white); text-decoration: none; font-size: 0.875rem; }
+    .spec-toc a:hover { color: var(--signal); }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="container">
+      <div class="logo-container">
+        <a href="/"><img src="/images/logo.png" alt="TrigGuard" width="36" height="36" class="logo-img"></a>
+        <div class="logo-meta">
+          <span class="logo-name">TRIGGUARD</span>
+          <span class="logo-divider"></span>
+          <span class="logo-rev">PROTOCOL_SPEC</span>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="/">home</a>
+        <a href="/protocol">protocol</a>
+        <a href="/architecture">architecture</a>
+        <a href="/docs" class="active">docs</a>
+        <a href="/verify">verify</a>
+        <a href="/pricing">pricing</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="spec-doc">
+    <div class="spec-header">
+      <h1 class="spec-title">TG-EXECUTION-AUTH-01</h1>
+      <p class="spec-subtitle">Execution Authorization Protocol</p>
+      <div class="spec-meta">
+        <div class="spec-meta-item"><span class="spec-meta-label">Status:</span> Draft Standard</div>
+        <div class="spec-meta-item"><span class="spec-meta-label">Version:</span> 1.0.0</div>
+        <div class="spec-meta-item"><span class="spec-meta-label">Date:</span> 2026-03-13</div>
+        <div class="spec-meta-item"><span class="spec-meta-label">Author:</span> TrigGuard AI Ltd.</div>
+      </div>
+    </div>
+
+    <div class="spec-toc">
+      <div class="spec-toc-title">Contents</div>
+      <ol>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#authorization-flow">Authorization Flow</a></li>
+        <li><a href="#execute-api">POST /execute API</a></li>
+        <li><a href="#surfaces">Authorization Surfaces</a></li>
+        <li><a href="#receipts">Receipt Structure</a></li>
+        <li><a href="#verification">Signature Verification</a></li>
+        <li><a href="#key-discovery">Key Discovery</a></li>
+        <li><a href="#security">Security Model</a></li>
+        <li><a href="#conformance">Conformance</a></li>
+      </ol>
+    </div>
+
+    <div class="spec-section">
+      <h2>Abstract</h2>
+      <p>This document specifies the TrigGuard Execution Authorization Protocol (TG-EXECUTION-AUTH-01), a deterministic authorization mechanism for critical system actions. The protocol provides a standardized interface for requesting authorization before executing irreversible operations, with cryptographically verifiable decision receipts.</p>
+    </div>
+
+    <div class="spec-section" id="overview">
+      <h2>1. Overview</h2>
+      <p>TrigGuard is an execution authorization layer that sits between automation systems and irreversible execution surfaces. Systems request authorization before performing critical operations and receive a deterministic decision with a cryptographically signed receipt.</p>
+      
+      <h3>1.1 Design Goals</h3>
+      <ul>
+        <li><strong>Deterministic:</strong> Every request produces a consistent, repeatable decision</li>
+        <li><strong>Fail-Closed:</strong> When evaluation is not possible, execution is blocked</li>
+        <li><strong>Verifiable:</strong> All decisions produce signed receipts that can be verified offline</li>
+        <li><strong>Stateless:</strong> The protocol does not require session state between requests</li>
+      </ul>
+
+      <h3>1.2 System Architecture</h3>
+      <div class="spec-diagram">Automation Systems
+(GitHub Actions · Terraform · CI/CD · Internal Automation)
+        │
+        │  POST /execute
+        ▼
+┌─────────────────────────────────────┐
+│   TrigGuard Authorization Layer     │
+│   (deterministic decision engine)   │
+└─────────────────────────────────────┘
+        │
+        │  signed receipt
+        ▼
+Execution Surfaces
+(deploy.release · infra.apply · database.migrate · secrets.access · data.export)</div>
+    </div>
+
+    <div class="spec-section" id="authorization-flow">
+      <h2>2. Authorization Flow</h2>
+      
+      <h3>2.1 Request Phase</h3>
+      <ol>
+        <li>Automation system initiates an irreversible operation</li>
+        <li>Before execution, system sends <code>POST /execute</code> to TrigGuard</li>
+        <li>Request includes surface identifier, action, and context</li>
+      </ol>
+
+      <h3>2.2 Evaluation Phase</h3>
+      <ol>
+        <li>TrigGuard evaluates request against configured policies</li>
+        <li>Decision is computed deterministically</li>
+        <li>If evaluation fails, protocol returns SILENCE (fail-closed)</li>
+      </ol>
+
+      <h3>2.3 Response Phase</h3>
+      <ol>
+        <li>TrigGuard returns decision: PERMIT, BLOCK, or SILENCE</li>
+        <li>Response includes cryptographically signed receipt</li>
+        <li>Receipt can be verified offline using public keys</li>
+      </ol>
+
+      <h3>2.4 Execution Phase</h3>
+      <ol>
+        <li>If PERMIT: System proceeds with execution, storing receipt</li>
+        <li>If BLOCK: System aborts execution, logs receipt</li>
+        <li>If SILENCE: System aborts execution (fail-closed behavior)</li>
+      </ol>
+    </div>
+
+    <div class="spec-section" id="execute-api">
+      <h2>3. POST /execute API</h2>
+      
+      <h3>3.1 Endpoint</h3>
+      <div class="spec-code"><pre>POST https://api.trigguard.com/execute</pre></div>
+
+      <h3>3.2 Request Headers</h3>
+      <table class="spec-table">
+        <tr><th>Header</th><th>Required</th><th>Description</th></tr>
+        <tr><td><code>Authorization</code></td><td>Yes</td><td>Bearer token: <code>Bearer &lt;api_key&gt;</code></td></tr>
+        <tr><td><code>Content-Type</code></td><td>Yes</td><td>Must be <code>application/json</code></td></tr>
+        <tr><td><code>X-Request-ID</code></td><td>No</td><td>Client-generated request identifier</td></tr>
+      </table>
+
+      <h3>3.3 Request Body</h3>
+      <div class="spec-code"><pre>{
+  "surface": "deploy.release",
+  "action": "promote-to-production",
+  "context": {
+    "commit": "a1b2c3d4",
+    "branch": "main",
+    "environment": "production",
+    "actor": "ci.github"
+  },
+  "idempotency_key": "deploy-2026-03-13-001"
+}</pre></div>
+
+      <h3>3.4 Request Fields</h3>
+      <table class="spec-table">
+        <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+        <tr><td><code>surface</code></td><td>string</td><td>Yes</td><td>Execution surface identifier</td></tr>
+        <tr><td><code>action</code></td><td>string</td><td>Yes</td><td>Specific action being authorized</td></tr>
+        <tr><td><code>context</code></td><td>object</td><td>No</td><td>Additional context for policy evaluation</td></tr>
+        <tr><td><code>idempotency_key</code></td><td>string</td><td>No</td><td>Unique key to prevent duplicate authorizations</td></tr>
+      </table>
+
+      <h3>3.5 Response</h3>
+      <div class="spec-code"><pre>{
+  "decision": "PERMIT",
+  "receipt_id": "rcpt_7f3a9c2b1d4e5f6a",
+  "timestamp": "2026-03-13T14:22:00.000Z",
+  "expires_at": "2026-03-13T14:32:00.000Z",
+  "surface": "deploy.release",
+  "context_hash": "sha256:e3b0c442...",
+  "signature": "ed25519:af39c8e7b2d1f4a6...",
+  "key_id": "tg_prod_01"
+}</pre></div>
+    </div>
+
+    <div class="spec-section" id="surfaces">
+      <h2>4. Authorization Surfaces</h2>
+      <p>Surfaces represent protected execution boundaries. Each surface corresponds to a category of irreversible operations.</p>
+
+      <h3>4.1 Defined Surfaces</h3>
+      <table class="spec-table">
+        <tr><th>Surface</th><th>Description</th></tr>
+        <tr><td><code>deploy.release</code></td><td>Production deployments, release promotions</td></tr>
+        <tr><td><code>infra.apply</code></td><td>Infrastructure changes (Terraform, Pulumi, CloudFormation)</td></tr>
+        <tr><td><code>database.migrate</code></td><td>Schema changes, data migrations, DDL</td></tr>
+        <tr><td><code>secrets.access</code></td><td>Credential retrieval, KMS decryption</td></tr>
+        <tr><td><code>artifact.publish</code></td><td>Package publishing, container image tagging</td></tr>
+        <tr><td><code>data.export</code></td><td>Production data exports, external transfers</td></tr>
+      </table>
+
+      <h3>4.2 Custom Surfaces</h3>
+      <p>Organizations MAY define custom surfaces following the pattern:</p>
+      <div class="spec-code"><pre>&lt;domain&gt;.&lt;action&gt;</pre></div>
+      <p>Example: <code>billing.refund</code>, <code>user.delete</code>, <code>config.update</code></p>
+    </div>
+
+    <div class="spec-section" id="receipts">
+      <h2>5. Receipt Structure</h2>
+      <p>Every authorization decision produces a signed receipt. Receipts are immutable records of authorization decisions.</p>
+
+      <h3>5.1 Receipt Fields</h3>
+      <table class="spec-table">
+        <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+        <tr><td><code>receipt_id</code></td><td>string</td><td>Unique receipt identifier</td></tr>
+        <tr><td><code>decision</code></td><td>string</td><td>PERMIT, BLOCK, or SILENCE</td></tr>
+        <tr><td><code>timestamp</code></td><td>string</td><td>ISO 8601 timestamp of decision</td></tr>
+        <tr><td><code>expires_at</code></td><td>string</td><td>Receipt expiration (optional)</td></tr>
+        <tr><td><code>surface</code></td><td>string</td><td>Execution surface</td></tr>
+        <tr><td><code>context_hash</code></td><td>string</td><td>SHA-256 hash of request context</td></tr>
+        <tr><td><code>signature</code></td><td>string</td><td>Ed25519 signature</td></tr>
+        <tr><td><code>key_id</code></td><td>string</td><td>Signing key identifier</td></tr>
+      </table>
+
+      <h3>5.2 Example Receipt</h3>
+      <div class="spec-code"><pre>{
+  "receipt_id": "rcpt_92a71f",
+  "decision": "PERMIT",
+  "timestamp": "2026-03-13T14:22:00.000Z",
+  "expires_at": "2026-03-13T14:32:00.000Z",
+  "surface": "deploy.release",
+  "context_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "signature": "ed25519:af39c8e7b2d1f4a6c9d2e5f8a1b4c7d0e3f6a9b2...",
+  "key_id": "tg_prod_01"
+}</pre></div>
+    </div>
+
+    <div class="spec-section" id="verification">
+      <h2>6. Signature Verification</h2>
+      <p>Receipts are signed using Ed25519. Verification can be performed offline.</p>
+
+      <h3>6.1 Signature Payload</h3>
+      <p>The signature covers the canonical JSON representation of:</p>
+      <div class="spec-code"><pre>{
+  "receipt_id": "&lt;receipt_id&gt;",
+  "decision": "&lt;decision&gt;",
+  "timestamp": "&lt;timestamp&gt;",
+  "surface": "&lt;surface&gt;",
+  "context_hash": "&lt;context_hash&gt;"
+}</pre></div>
+
+      <h3>6.2 Verification Process</h3>
+      <ol>
+        <li>Fetch public keys from <code>/.well-known/trigguard/keys.json</code></li>
+        <li>Parse receipt JSON</li>
+        <li>Construct canonical payload</li>
+        <li>Look up public key by <code>key_id</code></li>
+        <li>Verify Ed25519 signature</li>
+      </ol>
+
+      <h3>6.3 Example (Python)</h3>
+      <div class="spec-code"><pre><span class="comment"># Verification example using PyNaCl</span>
+from nacl.signing import VerifyKey
+import json
+
+def verify_receipt(receipt, public_key_bytes):
+    payload = json.dumps({
+        "receipt_id": receipt["receipt_id"],
+        "decision": receipt["decision"],
+        "timestamp": receipt["timestamp"],
+        "surface": receipt["surface"],
+        "context_hash": receipt["context_hash"]
+    }, separators=(',', ':'), sort_keys=True)
+    
+    signature = bytes.fromhex(receipt["signature"].replace("ed25519:", ""))
+    verify_key = VerifyKey(public_key_bytes)
+    verify_key.verify(payload.encode(), signature)</pre></div>
+    </div>
+
+    <div class="spec-section" id="key-discovery">
+      <h2>7. Key Discovery</h2>
+      <p>Public keys for signature verification are published at a well-known URL.</p>
+
+      <h3>7.1 Endpoint</h3>
+      <div class="spec-code"><pre>GET /.well-known/trigguard/keys.json</pre></div>
+
+      <h3>7.2 Response</h3>
+      <div class="spec-code"><pre>{
+  "keys": [
+    {
+      "key_id": "tg_prod_01",
+      "algorithm": "Ed25519",
+      "public_key": "MCowBQYDK2VwAyEA...",
+      "status": "active",
+      "created_at": "2026-03-01T00:00:00Z",
+      "expires_at": "2026-06-01T00:00:00Z"
+    }
+  ],
+  "issuer": "https://api.trigguard.com",
+  "documentation": "https://trigguardai.com/protocol"
+}</pre></div>
+
+      <h3>7.3 Key Rotation</h3>
+      <ul>
+        <li>Keys are rotated quarterly</li>
+        <li>Deprecated keys remain valid for 90 days after rotation</li>
+        <li>Clients SHOULD cache keys and refresh periodically</li>
+      </ul>
+    </div>
+
+    <div class="spec-section" id="security">
+      <h2>8. Security Model</h2>
+      
+      <h3>8.1 Threat Model</h3>
+      <p>TrigGuard mitigates:</p>
+      <ul>
+        <li>Unauthorized execution of irreversible operations</li>
+        <li>Audit trail manipulation</li>
+        <li>Replay attacks (via idempotency keys)</li>
+        <li>Key compromise (via key rotation)</li>
+      </ul>
+
+      <h3>8.2 Fail-Closed Behavior</h3>
+      <p>When TrigGuard cannot evaluate a request:</p>
+      <ul>
+        <li>Decision is SILENCE</li>
+        <li>System MUST NOT proceed with execution</li>
+        <li>This ensures safety under uncertainty</li>
+      </ul>
+
+      <h3>8.3 Receipt Integrity</h3>
+      <ul>
+        <li>Receipts are immutable once issued</li>
+        <li>Signatures prevent tampering</li>
+        <li>Offline verification prevents dependency on TrigGuard availability</li>
+      </ul>
+    </div>
+
+    <div class="spec-section" id="conformance">
+      <h2>9. Conformance</h2>
+      <p>Implementations conforming to this specification:</p>
+      <ol>
+        <li>MUST support all three decision types (PERMIT, BLOCK, SILENCE)</li>
+        <li>MUST sign all receipts with Ed25519</li>
+        <li>MUST publish keys at <code>/.well-known/trigguard/keys.json</code></li>
+        <li>MUST fail closed when evaluation is not possible</li>
+        <li>SHOULD support idempotency keys</li>
+        <li>SHOULD cache public keys client-side</li>
+      </ol>
+    </div>
+
+    <div class="spec-section">
+      <h2>Appendix A: Decision Types</h2>
+      <table class="spec-table">
+        <tr><th>Decision</th><th>HTTP Status</th><th>Action</th></tr>
+        <tr><td>PERMIT</td><td>200</td><td>Proceed with execution</td></tr>
+        <tr><td>BLOCK</td><td>403</td><td>Abort execution</td></tr>
+        <tr><td>SILENCE</td><td>503</td><td>Abort execution (fail-closed)</td></tr>
+      </table>
+    </div>
+
+    <div class="spec-section">
+      <h2>Appendix B: Error Codes</h2>
+      <table class="spec-table">
+        <tr><th>Code</th><th>HTTP Status</th><th>Description</th></tr>
+        <tr><td><code>invalid_request</code></td><td>400</td><td>Malformed request body</td></tr>
+        <tr><td><code>unauthorized</code></td><td>401</td><td>Invalid or missing API key</td></tr>
+        <tr><td><code>rate_limited</code></td><td>429</td><td>Too many requests</td></tr>
+        <tr><td><code>internal_error</code></td><td>500</td><td>Server error</td></tr>
+      </table>
+    </div>
+
+    <div class="spec-section">
+      <h2>References</h2>
+      <ul>
+        <li><a href="https://ed25519.cr.yp.to/" style="color: var(--signal);">Ed25519</a> - Edwards-curve Digital Signature Algorithm</li>
+        <li><a href="https://datatracker.ietf.org/doc/html/rfc8037" style="color: var(--signal);">RFC 8037</a> - CFRG Elliptic Curve Signatures in JOSE</li>
+        <li><a href="https://datatracker.ietf.org/doc/html/rfc5785" style="color: var(--signal);">RFC 5785</a> - Defining Well-Known URIs</li>
+      </ul>
+    </div>
+
+    <div class="spec-nav">
+      <a href="/protocol">← Back to Protocol</a>
+      <a href="/docs/protocol/TG-RECEIPT-SCHEMA">TG-RECEIPT-SCHEMA →</a>
+      <a href="/docs/protocol/TG-KEY-DISCOVERY">TG-KEY-DISCOVERY →</a>
+    </div>
+
+    <p style="color: var(--steel); font-size: 0.75rem; margin-top: 40px; text-align: center;">
+      Copyright © 2026 TrigGuard AI Limited. UK Company No. 16597262.
+    </p>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-info">
+        <p>&copy; 2026 TrigGuard AI Limited · UK Co. 16597262</p>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

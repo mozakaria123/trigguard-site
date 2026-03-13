@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>TrigGuard Protocol — Execution API & Receipt Verification</title>
+  <meta name="description" content="Technical protocol specification for TrigGuard. POST /execute endpoint, signed receipt format, key discovery via /.well-known/trigguard/keys.json, offline verification.">
+
+  <link rel="icon" type="image/x-icon" href="/favicon/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png">
+  <meta name="theme-color" content="#050505">
+  <link rel="canonical" href="https://trigguardai.com/protocol">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://trigguardai.com/protocol">
+  <meta property="og:title" content="TrigGuard Protocol — Execution API & Receipt Verification">
+  <meta property="og:description" content="Technical protocol specification. POST /execute, signed receipts, key discovery, offline verification.">
+  <meta property="og:image" content="https://trigguardai.com/og/protocol.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TrigGuard Protocol — Execution API & Receipt Verification">
+  <meta name="twitter:description" content="Technical protocol specification. POST /execute, signed receipts, key discovery, offline verification.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-mono/style.css" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/main.css">
+</head>
+<body>
+
+  <header class="header">
+    <div class="container">
+      <div class="logo-container">
+        <a href="/">
+          <img src="/images/logo.png" alt="TrigGuard" width="36" height="36" class="logo-img">
+        </a>
+        <div class="logo-meta">
+          <span class="logo-name">TRIGGUARD</span>
+          <span class="logo-divider"></span>
+          <span class="logo-rev">PROTOCOL_SPEC</span>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="/">home</a>
+        <a href="/protocol" class="active">protocol</a>
+        <a href="/architecture">architecture</a>
+        <a href="/docs">docs</a>
+        <a href="/verify">verify</a>
+        <a href="/pricing">pricing</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>Protocol Specification</h1>
+      <p>TrigGuard is a stateless execution authorization protocol. One endpoint. Deterministic decisions. Cryptographic receipts.</p>
+    </div>
+  </section>
+
+  <main class="page-content">
+    <div class="container">
+
+      <section class="section" style="padding: 80px 0; background: transparent; border-top: none;">
+        <p class="section-label">// 01 — Execution API</p>
+        <h2>POST /execute</h2>
+        <p>Request authorization for an irreversible action. TrigGuard evaluates the request against configured policies and returns a decision with a signed receipt.</p>
+
+        <div class="code-example">
+          <pre><code><span class="code-comment"># Request</span>
+POST https://api.trigguard.com/execute
+Authorization: Bearer $TG_API_KEY
+Content-Type: application/json
+
+{
+  "surface": "deploy.release",
+  "action": "promote-to-production",
+  "context": {
+    "commit": "a1b2c3d4",
+    "branch": "main",
+    "environment": "production",
+    "actor": "ci-bot"
+  },
+  "idempotency_key": "deploy-2026-03-13-001"
+}</code></pre>
+        </div>
+
+        <div class="code-example" style="margin-top: 24px;">
+          <pre><code><span class="code-comment"># Response: PERMIT</span>
+HTTP/1.1 200 OK
+
+{
+  "decision": "PERMIT",
+  "receipt_id": "tg_rcpt_7f3a9c2b1d4e5f6a",
+  "timestamp": "2026-03-13T14:22:00.000Z",
+  "expires_at": "2026-03-13T14:32:00.000Z",
+  "signature": "ed25519:base64...",
+  "key_id": "tg_key_2026_03"
+}</code></pre>
+        </div>
+
+        <div class="code-example" style="margin-top: 24px;">
+          <pre><code><span class="code-comment"># Response: BLOCK</span>
+HTTP/1.1 403 Forbidden
+
+{
+  "decision": "BLOCK",
+  "reason": "policy_violation",
+  "policy_id": "prod-deploy-hours",
+  "message": "Production deploys blocked outside business hours",
+  "receipt_id": "tg_rcpt_8e4b2a1c3d5f6e7a",
+  "signature": "ed25519:base64..."
+}</code></pre>
+        </div>
+      </section>
+
+      <section class="section" style="padding: 80px 0;">
+        <p class="section-label">// 02 — Decision Types</p>
+        <h2>Three Possible Outcomes</h2>
+        <p>Every request produces exactly one of three deterministic outcomes. No probabilistic reasoning. No ambiguity.</p>
+
+        <div class="spec-grid" style="margin-top: 40px;">
+          <div class="spec-item">
+            <h3>PERMIT</h3>
+            <p>Action is authorized. Receipt is valid for the specified TTL. Proceed with execution.</p>
+          </div>
+          <div class="spec-item">
+            <h3>BLOCK</h3>
+            <p>Action is denied. Reason and policy ID included. Do not proceed.</p>
+          </div>
+          <div class="spec-item">
+            <h3>SILENCE</h3>
+            <p>System cannot evaluate. Insufficient context or policy conflict. Fail-closed behavior.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" style="padding: 80px 0;">
+        <p class="section-label">// 03 — Key Discovery</p>
+        <h2>GET /.well-known/trigguard/keys.json</h2>
+        <p>Public keys for receipt verification are published at a well-known endpoint. Rotate keys without breaking verification.</p>
+
+        <div class="code-example">
+          <pre><code><span class="code-comment"># Request public keys</span>
+GET https://api.trigguard.com/.well-known/trigguard/keys.json
+
+<span class="code-comment"># Response</span>
+{
+  "keys": [
+    {
+      "key_id": "tg_key_2026_03",
+      "algorithm": "Ed25519",
+      "public_key": "base64...",
+      "created_at": "2026-03-01T00:00:00Z",
+      "expires_at": "2026-06-01T00:00:00Z",
+      "status": "active"
+    },
+    {
+      "key_id": "tg_key_2026_01",
+      "algorithm": "Ed25519", 
+      "public_key": "base64...",
+      "created_at": "2026-01-01T00:00:00Z",
+      "expires_at": "2026-04-01T00:00:00Z",
+      "status": "deprecated"
+    }
+  ],
+  "issuer": "https://api.trigguard.com",
+  "updated_at": "2026-03-01T00:00:00Z"
+}</code></pre>
+        </div>
+      </section>
+
+      <section class="section" style="padding: 80px 0;">
+        <p class="section-label">// 04 — Receipt Format</p>
+        <h2>Signed Receipt Structure</h2>
+        <p>Every decision produces a cryptographically signed receipt. Receipts are self-contained and verifiable offline.</p>
+
+        <div class="system-matrix">
+          <div class="matrix-row">
+            <span class="matrix-label">receipt_id</span>
+            <span class="matrix-value">Unique identifier (tg_rcpt_...)</span>
+          </div>
+          <div class="matrix-row">
+            <span class="matrix-label">decision</span>
+            <span class="matrix-value">PERMIT | BLOCK | SILENCE</span>
+          </div>
+          <div class="matrix-row">
+            <span class="matrix-label">timestamp</span>
+            <span class="matrix-value">ISO 8601 UTC</span>
+          </div>
+          <div class="matrix-row">
+            <span class="matrix-label">expires_at</span>
+            <span class="matrix-value">Receipt validity window</span>
+          </div>
+          <div class="matrix-row">
+            <span class="matrix-label">signature</span>
+            <span class="matrix-value">Ed25519 signature (base64)</span>
+          </div>
+          <div class="matrix-row">
+            <span class="matrix-label">key_id</span>
+            <span class="matrix-value">Signing key identifier</span>
+          </div>
+          <div class="matrix-row">
+            <span class="matrix-label">surface</span>
+            <span class="matrix-value">Execution surface (deploy.release, etc.)</span>
+          </div>
+          <div class="matrix-row">
+            <span class="matrix-label">context_hash</span>
+            <span class="matrix-value">SHA-256 of request context</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" style="padding: 80px 0;">
+        <p class="section-label">// 05 — Offline Verification</p>
+        <h2>Verify Without Network Access</h2>
+        <p>Once you have the public keys, verification requires no network call to TrigGuard. Cache keys, verify locally.</p>
+
+        <div class="code-example">
+          <pre><code><span class="code-comment"># Verification pseudocode</span>
+def verify_receipt(receipt, public_keys):
+    key = find_key(public_keys, receipt.key_id)
+    if not key:
+        return False
+    
+    payload = canonical_json({
+        "receipt_id": receipt.receipt_id,
+        "decision": receipt.decision,
+        "timestamp": receipt.timestamp,
+        "surface": receipt.surface,
+        "context_hash": receipt.context_hash
+    })
+    
+    return ed25519_verify(
+        key.public_key,
+        payload,
+        receipt.signature
+    )</code></pre>
+        </div>
+      </section>
+
+      <section class="section" style="padding: 80px 0;">
+        <p class="section-label">// 06 — Formal Specifications</p>
+        <h2>Protocol Standards</h2>
+        <p>Complete protocol specifications in RFC-style documentation. Cite these in compliance reviews, security audits, and vendor assessments.</p>
+
+        <div class="trust-grid" style="margin-top: 40px;">
+          <a href="/docs/protocol/TG-EXECUTION-AUTH-01" class="trust-item" style="text-decoration: none;">
+            <span class="trust-label">TG-EXECUTION-AUTH-01</span>
+            <span class="trust-value">Primary protocol specification. Authorization flow, API schema, security model.</span>
+          </a>
+          <a href="/docs/protocol/TG-RECEIPT-SCHEMA" class="trust-item" style="text-decoration: none;">
+            <span class="trust-label">TG-RECEIPT-SCHEMA</span>
+            <span class="trust-value">Receipt structure specification. JSON schema, signature payload, field definitions.</span>
+          </a>
+          <a href="/docs/protocol/TG-KEY-DISCOVERY" class="trust-item" style="text-decoration: none;">
+            <span class="trust-label">TG-KEY-DISCOVERY</span>
+            <span class="trust-value">Key management specification. Well-known endpoint, key lifecycle, client implementation.</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="section" style="padding: 80px 0 120px;">
+        <div class="hero-ctas">
+          <a href="/verify" class="cta-primary">Try Verification</a>
+          <a href="/developers" class="cta-secondary">Integration Guide</a>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-logo">
+          <img src="/images/logo.png" alt="TrigGuard" width="28" height="28" class="logo-img">
+          <span>TrigGuard</span>
+        </div>
+      </div>
+      <div class="footer-columns">
+        <div class="footer-col">
+          <div class="footer-col-title">Protocol</div>
+          <a href="/protocol">Overview</a>
+          <a href="/architecture">Architecture</a>
+          <a href="/docs">Documentation</a>
+          <a href="/api">API Reference</a>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Resources</div>
+          <a href="/examples">Examples</a>
+          <a href="/pricing">Pricing</a>
+          <a href="/changelog">Changelog</a>
+          <a href="/status">Status</a>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Company</div>
+          <a href="/security">Security</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/contact">Contact</a>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Connect</div>
+          <a href="mailto:contact@trigguardai.com">contact@trigguardai.com</a>
+          <span style="font-size: 0.75rem; opacity: 0.6;">UK Co. 16597262</span>
+        </div>
+      </div>
+      <div class="footer-info">
+        <p>&copy; 2026 TrigGuard AI Limited</p>
+        <p style="font-family: var(--mono); font-size: 0.72rem; color: var(--steel); opacity: 0.6; margin-top: 8px;">This site does not use tracking cookies or analytics.</p>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

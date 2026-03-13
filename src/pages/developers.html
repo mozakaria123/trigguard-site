@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>Developers — TrigGuard Integration Guide</title>
+  <meta name="description" content="Integrate TrigGuard in minutes. GitHub Action, REST API, CLI. Authorize deploys, infra changes, and secrets access with cryptographic receipts.">
+
+  <link rel="icon" type="image/x-icon" href="/favicon/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png">
+  <meta name="theme-color" content="#050505">
+  <link rel="canonical" href="https://trigguardai.com/developers">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://trigguardai.com/developers">
+  <meta property="og:title" content="Developers — TrigGuard Integration Guide">
+  <meta property="og:description" content="Integrate TrigGuard in minutes. GitHub Action, REST API, CLI. Cryptographic receipts for every execution.">
+  <meta property="og:image" content="https://trigguardai.com/og/developers.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-mono/style.css" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/main.css">
+</head>
+<body>
+
+  <header class="header">
+    <div class="container">
+      <div class="logo-container">
+        <a href="/">
+          <img src="/images/logo.png" alt="TrigGuard" width="36" height="36" class="logo-img">
+        </a>
+        <div class="logo-meta">
+          <span class="logo-name">TRIGGUARD</span>
+          <span class="logo-divider"></span>
+          <span class="logo-rev">DEVELOPERS</span>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="/">home</a>
+        <a href="/protocol">protocol</a>
+        <a href="/architecture">architecture</a>
+        <a href="/docs">docs</a>
+        <a href="/verify">verify</a>
+        <a href="/pricing">pricing</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>Developer Integration</h1>
+      <p>Protect your first execution surface in under 10 minutes. GitHub Action, REST API, or CLI.</p>
+    </div>
+  </section>
+
+  <main class="page-content">
+    <div class="container">
+
+      <section class="section" style="padding: 60px 0; background: transparent; border-top: none;">
+        <p class="section-label">// Quick Start</p>
+        <h2>GitHub Action</h2>
+        <p>Add TrigGuard to your deployment workflow. Block unauthorized deploys before they reach production.</p>
+
+        <div class="code-example" style="margin-top: 32px;">
+          <pre><code><span class="code-comment"># .github/workflows/deploy.yml</span>
+name: Deploy to Production
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Request TrigGuard Authorization
+        id: trigguard
+        uses: trigguard/authorize@v1
+        with:
+          api-key: ${{ secrets.TRIGGUARD_API_KEY }}
+          surface: deploy.release
+          action: promote-to-production
+          context: |
+            commit: ${{ github.sha }}
+            branch: ${{ github.ref_name }}
+            actor: ${{ github.actor }}
+
+      - name: Deploy (only if authorized)
+        if: steps.trigguard.outputs.decision == 'PERMIT'
+        run: |
+          echo "Receipt: ${{ steps.trigguard.outputs.receipt_id }}"
+          ./deploy.sh production</code></pre>
+        </div>
+      </section>
+
+      <section class="section" style="padding: 80px 0;">
+        <p class="section-label">// REST API</p>
+        <h2>Direct Integration</h2>
+        <p>Call the API from any language or platform. Single endpoint, deterministic response.</p>
+
+        <div class="code-example" style="margin-top: 32px;">
+          <pre><code><span class="code-comment"># cURL example</span>
+curl -X POST https://api.trigguard.com/execute \
+  -H "Authorization: Bearer $TRIGGUARD_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "surface": "infra.apply",
+    "action": "terraform-apply",
+    "context": {
+      "workspace": "production",
+      "plan_hash": "sha256:abc123...",
+      "changes": 12
+    }
+  }'</code></pre>
+        </div>
+
+        <div class="code-example" style="margin-top: 24px;">
+          <pre><code><span class="code-comment"># Python example</span>
+import requests
+
+response = requests.post(
+    "https://api.trigguard.com/execute",
+    headers={"Authorization": f"Bearer {api_key}"},
+    json={
+        "surface": "database.migrate",
+        "action": "run-migration",
+        "context": {
+            "migration_id": "20260313_add_users_table",
+            "database": "production"
+        }
+    }
+)
+
+if response.json()["decision"] == "PERMIT":
+    receipt = response.json()["receipt_id"]
+    run_migration()
+else:
+    print(f"Blocked: {response.json()['reason']}")</code></pre>
+        </div>
+      </section>
+
+      <section class="section" style="padding: 80px 0;">
+        <p class="section-label">// CLI</p>
+        <h2>Command Line Interface</h2>
+        <p>Wrap any command with TrigGuard authorization. The CLI blocks execution if authorization fails.</p>
+
+        <div class="code-example" style="margin-top: 32px;">
+          <pre><code><span class="code-comment"># Install CLI</span>
+curl -sSL https://get.trigguard.com | sh
+
+<span class="code-comment"># Configure API key</span>
+export TRIGGUARD_API_KEY="tg_key_..."
+
+<span class="code-comment"># Wrap a command</span>
+tg exec --surface deploy.release --action helm-upgrade \
+  -- helm upgrade myapp ./chart --namespace production
+
+<span class="code-comment"># Output</span>
+[TrigGuard] Requesting authorization...
+[TrigGuard] Decision: PERMIT
+[TrigGuard] Receipt: tg_rcpt_7f3a9c...
+[TrigGuard] Executing: helm upgrade myapp ./chart --namespace production</code></pre>
+        </div>
+      </section>
+
+      <section class="section" style="padding: 80px 0;">
+        <p class="section-label">// Verification</p>
+        <h2>Verify Receipts in Your Pipeline</h2>
+        <p>Store receipts as artifacts. Verify them offline during audits or compliance reviews.</p>
+
+        <div class="code-example" style="margin-top: 32px;">
+          <pre><code><span class="code-comment"># Verify a receipt</span>
+tg verify --receipt ./deploy-receipt.json
+
+<span class="code-comment"># Output</span>
+Receipt ID:    tg_rcpt_7f3a9c2b1d4e5f6a
+Decision:      PERMIT
+Surface:       deploy.release
+Timestamp:     2026-03-13T14:22:00Z
+Signature:     VALID (key: tg_key_2026_03)
+Status:        ✓ VERIFIED</code></pre>
+        </div>
+
+        <div class="verify-block" style="margin-top: 32px;">
+          <h3>Offline Verification</h3>
+          <p>Cache public keys locally. Verify receipts without network access to TrigGuard. Keys available at <code>/.well-known/trigguard/keys.json</code></p>
+        </div>
+      </section>
+
+      <section class="section" style="padding: 80px 0;">
+        <p class="section-label">// Integration Guides</p>
+        <h2>Platform-Specific Documentation</h2>
+
+        <div class="spec-grid" style="margin-top: 40px;">
+          <div class="spec-item">
+            <h3>GitHub Actions</h3>
+            <p>Official Action with OIDC support, matrix builds, and workflow artifacts.</p>
+          </div>
+          <div class="spec-item">
+            <h3>GitLab CI</h3>
+            <p>Pipeline integration with Job tokens and protected environments.</p>
+          </div>
+          <div class="spec-item">
+            <h3>Terraform</h3>
+            <p>Pre-apply hooks and plan verification with drift detection.</p>
+          </div>
+          <div class="spec-item">
+            <h3>Kubernetes</h3>
+            <p>Admission controller and ArgoCD integration for GitOps workflows.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" style="padding: 80px 0;">
+        <p class="section-label">// API Reference</p>
+        <h2>Endpoints</h2>
+
+        <div class="system-matrix" style="margin-top: 32px;">
+          <div class="matrix-row">
+            <span class="matrix-label">POST /execute</span>
+            <span class="matrix-value">Request execution authorization</span>
+          </div>
+          <div class="matrix-row">
+            <span class="matrix-label">GET /receipts/{id}</span>
+            <span class="matrix-value">Retrieve receipt by ID</span>
+          </div>
+          <div class="matrix-row">
+            <span class="matrix-label">GET /.well-known/trigguard/keys.json</span>
+            <span class="matrix-value">Public keys for verification</span>
+          </div>
+          <div class="matrix-row">
+            <span class="matrix-label">GET /health</span>
+            <span class="matrix-value">Service health check</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" style="padding: 80px 0 120px;">
+        <p class="section-label">// Get Access</p>
+        <h2>Request API Key</h2>
+        <p>TrigGuard is currently in private beta. Request access to start protecting your execution surfaces.</p>
+
+        <div class="hero-ctas" style="margin-top: 32px;">
+          <a href="/contact" class="cta-primary">Request Access</a>
+          <a href="/protocol" class="cta-secondary">Protocol Spec</a>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-logo">
+          <img src="/images/logo.png" alt="TrigGuard" width="28" height="28" class="logo-img">
+          <span>TrigGuard</span>
+        </div>
+      </div>
+      <div class="footer-columns">
+        <div class="footer-col">
+          <div class="footer-col-title">Protocol</div>
+          <a href="/protocol">Overview</a>
+          <a href="/architecture">Architecture</a>
+          <a href="/docs">Documentation</a>
+          <a href="/api">API Reference</a>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Resources</div>
+          <a href="/examples">Examples</a>
+          <a href="/pricing">Pricing</a>
+          <a href="/changelog">Changelog</a>
+          <a href="/status">Status</a>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Company</div>
+          <a href="/security">Security</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/contact">Contact</a>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Connect</div>
+          <a href="mailto:contact@trigguardai.com">contact@trigguardai.com</a>
+          <span style="font-size: 0.75rem; opacity: 0.6;">UK Co. 16597262</span>
+        </div>
+      </div>
+      <div class="footer-info">
+        <p>&copy; 2026 TrigGuard AI Limited</p>
+        <p style="font-family: var(--mono); font-size: 0.72rem; color: var(--steel); opacity: 0.6; margin-top: 8px;">This site does not use tracking cookies or analytics.</p>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

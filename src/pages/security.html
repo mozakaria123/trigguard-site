@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>Security — TrigGuard</title>
+  <meta name="description" content="TrigGuard security policy and responsible disclosure. Report vulnerabilities to security@trigguardai.com.">
+
+  <link rel="icon" type="image/x-icon" href="/favicon/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png">
+  <meta name="theme-color" content="#050505">
+  <link rel="canonical" href="https://www.trigguardai.com/security">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.trigguardai.com/security">
+  <meta property="og:title" content="TrigGuard Security">
+  <meta property="og:description" content="Security policy and responsible disclosure.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-mono/style.css" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/main.css">
+  <style>
+    .security-content {
+      max-width: 720px;
+    }
+    .security-section {
+      margin-bottom: 64px;
+      padding-bottom: 64px;
+      border-bottom: 1px solid var(--line);
+    }
+    .security-section:last-child {
+      border-bottom: none;
+    }
+    .security-section h2 {
+      font-size: 1.125rem;
+      margin-bottom: 24px;
+    }
+    .security-section p {
+      margin-bottom: 16px;
+      font-size: 0.9375rem;
+      line-height: 1.7;
+    }
+    .security-section ul {
+      margin: 16px 0;
+      padding-left: 0;
+      list-style: none;
+    }
+    .security-section li {
+      padding: 8px 0 8px 24px;
+      position: relative;
+      color: var(--steel);
+      font-size: 0.9375rem;
+    }
+    .security-section li::before {
+      content: '—';
+      position: absolute;
+      left: 0;
+      color: var(--steel);
+      font-family: var(--mono);
+    }
+    .security-contact {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 32px;
+      margin: 24px 0;
+    }
+    .security-contact h3 {
+      font-size: 0.9375rem;
+      margin-bottom: 16px;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .security-contact p {
+      margin: 8px 0;
+    }
+    .security-contact a {
+      color: var(--signal);
+      text-decoration: none;
+      font-family: var(--mono);
+    }
+    .security-contact a:hover {
+      text-decoration: underline;
+    }
+    .security-txt-block {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      overflow: hidden;
+      margin: 24px 0;
+    }
+    .security-txt-header {
+      padding: 12px 16px;
+      background: var(--foundation);
+      border-bottom: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--steel);
+    }
+    .security-txt-block pre {
+      margin: 0;
+      padding: 16px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      line-height: 1.6;
+      color: var(--white);
+    }
+    .crypto-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 24px 0;
+    }
+    .crypto-table th, .crypto-table td {
+      text-align: left;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      font-size: 0.875rem;
+    }
+    .crypto-table th {
+      background: var(--panel);
+      font-family: var(--mono);
+      font-size: 0.6875rem;
+      color: var(--steel);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .crypto-table td {
+      color: var(--steel);
+    }
+    .crypto-table code {
+      font-family: var(--mono);
+      background: var(--foundation);
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 0.8125rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="container">
+      <div class="logo-container">
+        <a href="/">
+          <img src="/images/logo.png" alt="TrigGuard" width="36" height="36" class="logo-img">
+        </a>
+        <div class="logo-meta">
+          <span class="logo-name">TRIGGUARD</span>
+          <span class="logo-divider"></span>
+          <span class="logo-rev">SECURITY</span>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="/">home</a>
+        <a href="/protocol">protocol</a>
+        <a href="/architecture">architecture</a>
+        <a href="/docs">docs</a>
+        <a href="/security" class="active">security</a>
+        <a href="/pricing">pricing</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>Security</h1>
+      <p>Responsible disclosure policy and security contact information.</p>
+    </div>
+  </section>
+
+  <main class="page-content">
+    <div class="container">
+      <div class="security-content">
+
+        <section class="security-section">
+          <p class="section-label">// RESPONSIBLE DISCLOSURE</p>
+          <h2>Reporting Vulnerabilities</h2>
+          
+          <p>TrigGuard welcomes responsible disclosure of security vulnerabilities affecting the website, protocol interfaces, verification flows, or hosted infrastructure.</p>
+          
+          <div class="security-contact">
+            <h3>How to Report</h3>
+            <p>Email: <a href="mailto:security@trigguardai.com">security@trigguardai.com</a></p>
+            <p style="margin-top: 16px;">For abuse reports: <a href="mailto:abuse@trigguardai.com">abuse@trigguardai.com</a></p>
+          </div>
+
+          <p>When reporting, please include:</p>
+          <ul>
+            <li>Affected URL or component</li>
+            <li>Reproduction steps</li>
+            <li>Expected vs actual behavior</li>
+            <li>Impact assessment if known</li>
+          </ul>
+        </section>
+
+        <section class="security-section">
+          <p class="section-label">// SCOPE</p>
+          <h2>What to Report</h2>
+          
+          <p>Reports related to:</p>
+          <ul>
+            <li>POST /execute endpoint</li>
+            <li>/.well-known/trigguard/keys.json</li>
+            <li>Receipt verification</li>
+            <li>Site vulnerabilities (XSS, CSRF, etc.)</li>
+            <li>Hosted authorization runtime</li>
+          </ul>
+        </section>
+
+        <section class="security-section">
+          <p class="section-label">// GOOD FAITH</p>
+          <h2>Good-Faith Disclosure</h2>
+          
+          <p>TrigGuard will not pursue action against researchers who:</p>
+          <ul>
+            <li>Act in good faith</li>
+            <li>Avoid privacy violations</li>
+            <li>Avoid service disruption</li>
+            <li>Give us reasonable time to investigate before public disclosure</li>
+          </ul>
+        </section>
+
+        <section class="security-section">
+          <p class="section-label">// RESPONSE</p>
+          <h2>Response Target</h2>
+          
+          <p>We aim to acknowledge reports within 5 business days.</p>
+        </section>
+
+        <section class="security-section">
+          <p class="section-label">// BUG BOUNTY</p>
+          <h2>Bug Bounty</h2>
+          
+          <p>TrigGuard does not currently operate a public bug bounty program.</p>
+        </section>
+
+        <section class="security-section">
+          <p class="section-label">// CRYPTOGRAPHY</p>
+          <h2>Protocol Cryptography</h2>
+          
+          <p>TrigGuard uses Ed25519 for all receipt signatures. Receipts can be verified offline against published public keys.</p>
+
+          <table class="crypto-table">
+            <thead>
+              <tr>
+                <th>Component</th>
+                <th>Standard</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Signature Algorithm</td>
+                <td><code>Ed25519</code></td>
+              </tr>
+              <tr>
+                <td>Key Discovery</td>
+                <td><code>/.well-known/trigguard/keys.json</code></td>
+              </tr>
+              <tr>
+                <td>Receipt Format</td>
+                <td>JSON with deterministic serialization</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="security-section">
+          <p class="section-label">// SECURITY.TXT</p>
+          <h2>security.txt</h2>
+          
+          <p>Our security contact information is published at the standard well-known location per RFC 9116:</p>
+          
+          <div class="security-txt-block">
+            <div class="security-txt-header">/.well-known/security.txt</div>
+            <pre>Contact: mailto:security@trigguardai.com
+Contact: mailto:abuse@trigguardai.com
+Expires: 2027-01-01T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://www.trigguardai.com/.well-known/security.txt
+Policy: https://www.trigguardai.com/security</pre>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-col">
+          <span class="footer-label">Protocol</span>
+          <a href="/protocol">Overview</a>
+          <a href="/architecture">Architecture</a>
+          <a href="/docs">Documentation</a>
+          <a href="/api">API Reference</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-label">Resources</span>
+          <a href="/examples">Examples</a>
+          <a href="/pricing">Pricing</a>
+          <a href="/changelog">Changelog</a>
+          <a href="/status">Status</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-label">Company</span>
+          <a href="/security">Security</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/contact">Contact</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-label">Contact</span>
+          <a href="mailto:security@trigguardai.com">security@trigguardai.com</a>
+          <a href="mailto:legal@trigguardai.com">legal@trigguardai.com</a>
+          <a href="mailto:abuse@trigguardai.com">abuse@trigguardai.com</a>
+          <a href="mailto:press@trigguardai.com">press@trigguardai.com</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 TrigGuard AI Ltd.</span>
+        <span class="footer-notice">This site does not use tracking cookies or analytics.</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

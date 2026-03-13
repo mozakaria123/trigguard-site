@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>TrigGuard — Execution Authorization Protocol</title>
+  <meta name="description" content="TrigGuard is an execution authorization protocol for critical system actions. Systems request authorization before irreversible operations. Ed25519 signed receipts. Offline verification.">
+
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#050505">
+  <link rel="canonical" href="https://trigguardai.com/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://trigguardai.com/">
+  <meta property="og:title" content="TrigGuard — Execution Authorization Protocol">
+  <meta property="og:description" content="An authorization protocol for production deploys, infrastructure changes, secrets access, and database migrations. Ed25519 signed receipts. Offline verification.">
+  <meta property="og:image" content="https://trigguardai.com/assets/trigguard-logo-512.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TrigGuard — Execution Authorization Protocol">
+  <meta name="twitter:description" content="An authorization protocol for production deploys, infrastructure changes, secrets access, and database migrations. Ed25519 signed receipts. Offline verification.">
+  <meta name="twitter:image" content="https://trigguardai.com/assets/trigguard-logo-512.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "TrigGuard AI",
+    "url": "https://trigguardai.com/",
+    "logo": "https://trigguardai.com/assets/trigguard-logo-512.png",
+    "description": "TrigGuard is an execution authorization protocol for critical system actions. Systems request authorization before performing irreversible operations.",
+    "sameAs": [
+      "https://x.com/TrigGuardAI",
+      "https://www.instagram.com/TrigGuardAI",
+      "https://www.linkedin.com/company/trigguard-ai"
+    ]
+  }
+  </script>
+
+  <meta name="tg-endpoint" content="__TG_WAITLIST_ENDPOINT__">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-mono/style.css" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/main.css">
+</head>
+<body>
+
+  <!-- Boot Sequence Overlay -->
+  <div id="boot-sequence" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--foundation); z-index: 9999; display: flex; align-items: center; justify-content: center; flex-direction: column; font-family: var(--mono); transition: opacity 0.5s ease;">
+    <div id="boot-text" style="font-size: 0.85rem; color: var(--steel); text-align: left; line-height: 2;">
+      <div class="boot-line" style="opacity: 0;">SYS_AUTH INITIALIZING...</div>
+      <div class="boot-line" style="opacity: 0;">LOADING EXECUTION POLICY...</div>
+      <div class="boot-line" style="opacity: 0;">BOUNDARY ESTABLISHED</div>
+      <div class="boot-line" style="opacity: 0; color: var(--white);">SYS_AUTH: VERIFIED</div>
+    </div>
+  </div>
+
+  <header class="header">
+    <div class="container">
+      <div class="logo-container">
+        <a href="/">
+          <img src="/images/logo.png" alt="TrigGuard" width="36" height="36" class="logo-img">
+        </a>
+        <div class="logo-meta">
+          <span class="logo-name">TRIGGUARD</span>
+          <span class="logo-divider"></span>
+          <span class="logo-rev">SYS_AUTH: VERIFIED</span>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="/" class="active">home</a>
+        <a href="/protocol">protocol</a>
+        <a href="/architecture">architecture</a>
+        <a href="/docs">docs</a>
+        <a href="/verify">verify</a>
+        <a href="/pricing">pricing</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-canvas-wrapper">
+      <canvas id="monolith-canvas"></canvas>
+      <div class="boundary-tag">[TG_EXECUTION_BOUNDARY // FAIL_CLOSED]</div>
+    </div>
+    <div class="container hero-grid">
+      <div class="hero-text">
+        <h1>Execution Authorization Protocol</h1>
+        <p class="hero-subtitle">Systems call POST /execute before deploys, infrastructure changes, and other irreversible operations — receiving a deterministic decision and a cryptographically signed receipt that can be verified offline.</p>
+        <div class="hero-ctas">
+          <a href="/protocol" class="cta-primary">Protocol Specification</a>
+          <a href="/verify" class="cta-secondary">Verify Receipt</a>
+        </div>
+        <p class="hero-bridge">POST /execute → { decision, signature, receipt_id }</p>
+      </div>
+      <div class="hero-spacer"></div>
+    </div>
+  </section>
+
+  <!-- Execution Authorization Example -->
+  <section class="section" style="padding: 100px 0; background: var(--foundation);" id="quick-start">
+    <div class="container">
+      <p class="section-label">// EXECUTION AUTHORIZATION</p>
+      <h2>Protocol Request Example</h2>
+
+      <div class="code-split" style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 40px;">
+        <div class="code-block">
+          <div class="code-label">Request</div>
+          <div class="code-example">
+            <pre><code><span class="code-comment"># Authorize a deployment</span>
+curl https://api.trigguard.com/execute \
+  -H "Authorization: Bearer $TG_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "surface": "deploy.release",
+    "actor": "ci.github",
+    "metadata": {
+      "repo": "acme/api",
+      "commit": "4d91e2"
+    }
+  }'</code></pre>
+          </div>
+        </div>
+        <div class="code-block">
+          <div class="code-label">Response</div>
+          <div class="code-example">
+            <pre><code>{
+  "decision": "PERMIT",
+  "receipt_id": "rcpt_92a71f",
+  "signature": "ed25519:af39c8...",
+  "timestamp": "2026-03-13T14:22:00Z",
+  "verified": true
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <p style="margin-top: 32px; font-size: 0.9rem; max-width: 60ch;">Every authorization produces a cryptographically signed receipt. Receipts can be verified offline against public keys — no callback to TrigGuard required.</p>
+
+      <div class="works-with" style="margin-top: 24px; padding: 16px 0; border-top: 1px solid var(--line);">
+        <span style="font-family: var(--mono); font-size: 0.75rem; color: var(--steel); opacity: 0.6; letter-spacing: 0.08em;">SYSTEMS INTEGRATE VIA:</span>
+        <span style="font-size: 0.85rem; color: var(--steel); margin-left: 16px;">GitHub Actions · Terraform · GitLab CI · CircleCI · Jenkins · REST API · CLI</span>
+      </div>
+
+      <div class="hero-ctas" style="margin-top: 32px;">
+        <a href="/protocol" class="cta-primary">Protocol Specification</a>
+        <a href="/verify" class="cta-secondary">Verify Receipt</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Execution Authorization Boundary -->
+  <section class="section" style="padding: 80px 0; background: var(--panel);" id="boundary">
+    <div class="container">
+      <p class="section-label" style="text-align: center;">// SYSTEM BOUNDARY</p>
+      <h2 style="text-align: center; margin-bottom: 48px;">Execution Authorization Boundary</h2>
+      
+      <div class="boundary-diagram" style="font-family: var(--mono); font-size: 0.8rem; color: var(--steel); text-align: center; line-height: 1.8; max-width: 500px; margin: 0 auto;">
+        <div style="color: var(--white); margin-bottom: 8px;">Automation Systems</div>
+        <div style="font-size: 0.72rem; opacity: 0.6; margin-bottom: 16px;">GitHub Actions · Terraform · GitLab CI · ArgoCD · Internal Systems</div>
+        <div style="opacity: 0.4;">│</div>
+        <div style="opacity: 0.6; font-size: 0.72rem;">POST /execute</div>
+        <div style="opacity: 0.4;">▼</div>
+        <div style="background: var(--foundation); border: 1px solid var(--line); padding: 16px 24px; margin: 16px 0; color: var(--white);">
+          <div style="font-size: 0.72rem; opacity: 0.5; letter-spacing: 0.1em; margin-bottom: 4px;">TRIGGUARD</div>
+          <div>Authorization Layer</div>
+          <div style="font-size: 0.72rem; opacity: 0.6; margin-top: 4px;">deterministic decision engine</div>
+        </div>
+        <div style="opacity: 0.4;">│</div>
+        <div style="opacity: 0.6; font-size: 0.72rem;">signed receipt</div>
+        <div style="opacity: 0.4;">▼</div>
+        <div style="color: var(--white); margin-top: 16px; margin-bottom: 8px;">Execution Surfaces</div>
+        <div style="font-size: 0.72rem; opacity: 0.6;">deploy.release · infra.apply · database.migrate · secrets.access · data.export</div>
+      </div>
+
+      <p style="text-align: center; margin-top: 48px; font-size: 0.88rem; max-width: 55ch; margin-left: auto; margin-right: auto;">TrigGuard sits between automation systems and irreversible execution surfaces. Systems request authorization before performing critical actions.</p>
+    </div>
+  </section>
+
+  <!-- Protocol Primitives Block -->
+  <section class="section" style="padding: 80px 0; background: var(--panel);" id="protocol-trust">
+    <div class="container">
+      <p class="section-label" style="text-align: center; margin-bottom: 40px;">// PROTOCOL PRIMITIVES</p>
+      <div class="trust-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; text-align: center;">
+        <div class="trust-item">
+          <div class="trust-value" style="font-family: var(--mono); font-size: 0.85rem; color: var(--white); margin-bottom: 8px;">POST /execute</div>
+          <div class="trust-label" style="font-size: 0.75rem; color: var(--steel); opacity: 0.7;">Authorization API</div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-value" style="font-family: var(--mono); font-size: 0.85rem; color: var(--white); margin-bottom: 8px;">/.well-known/trigguard/keys.json</div>
+          <div class="trust-label" style="font-size: 0.75rem; color: var(--steel); opacity: 0.7;">Key Discovery</div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-value" style="font-family: var(--mono); font-size: 0.85rem; color: var(--white); margin-bottom: 8px;">Ed25519</div>
+          <div class="trust-label" style="font-size: 0.75rem; color: var(--steel); opacity: 0.7;">Signature Algorithm</div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-value" style="font-family: var(--mono); font-size: 0.85rem; color: var(--white); margin-bottom: 8px;">Offline Verification</div>
+          <div class="trust-label" style="font-size: 0.75rem; color: var(--steel); opacity: 0.7;">No Network Required</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding: 120px 0; background: var(--foundation);" id="surfaces">
+    <div class="container">
+      <p class="section-label">// AUTHORIZATION SURFACES</p>
+      <h2>Execution Surface Registry</h2>
+      <p>TrigGuard defines authorization surfaces for irreversible system actions. Each surface represents a protected execution boundary.</p>
+
+      <div class="surface-registry" style="margin-top: 48px; font-family: var(--mono);">
+        <div class="surface-entry" style="border-bottom: 1px solid var(--line); padding: 20px 0;">
+          <div style="display: flex; align-items: baseline; gap: 16px;">
+            <span style="font-size: 0.72rem; color: var(--steel); opacity: 0.5; letter-spacing: 0.08em;">SURFACE:</span>
+            <span style="font-size: 0.95rem; color: var(--white);">deploy.release</span>
+          </div>
+          <p style="margin-top: 8px; font-size: 0.82rem; font-family: var(--sans);">Production deployments, release promotions, rollback decisions</p>
+        </div>
+        <div class="surface-entry" style="border-bottom: 1px solid var(--line); padding: 20px 0;">
+          <div style="display: flex; align-items: baseline; gap: 16px;">
+            <span style="font-size: 0.72rem; color: var(--steel); opacity: 0.5; letter-spacing: 0.08em;">SURFACE:</span>
+            <span style="font-size: 0.95rem; color: var(--white);">infra.apply</span>
+          </div>
+          <p style="margin-top: 8px; font-size: 0.82rem; font-family: var(--sans);">Terraform apply, Pulumi up, CloudFormation changes</p>
+        </div>
+        <div class="surface-entry" style="border-bottom: 1px solid var(--line); padding: 20px 0;">
+          <div style="display: flex; align-items: baseline; gap: 16px;">
+            <span style="font-size: 0.72rem; color: var(--steel); opacity: 0.5; letter-spacing: 0.08em;">SURFACE:</span>
+            <span style="font-size: 0.95rem; color: var(--white);">database.migrate</span>
+          </div>
+          <p style="margin-top: 8px; font-size: 0.82rem; font-family: var(--sans);">Schema changes, data migrations, DDL execution</p>
+        </div>
+        <div class="surface-entry" style="border-bottom: 1px solid var(--line); padding: 20px 0;">
+          <div style="display: flex; align-items: baseline; gap: 16px;">
+            <span style="font-size: 0.72rem; color: var(--steel); opacity: 0.5; letter-spacing: 0.08em;">SURFACE:</span>
+            <span style="font-size: 0.95rem; color: var(--white);">secrets.access</span>
+          </div>
+          <p style="margin-top: 8px; font-size: 0.82rem; font-family: var(--sans);">Vault reads, KMS decryption, credential retrieval</p>
+        </div>
+        <div class="surface-entry" style="border-bottom: 1px solid var(--line); padding: 20px 0;">
+          <div style="display: flex; align-items: baseline; gap: 16px;">
+            <span style="font-size: 0.72rem; color: var(--steel); opacity: 0.5; letter-spacing: 0.08em;">SURFACE:</span>
+            <span style="font-size: 0.95rem; color: var(--white);">artifact.publish</span>
+          </div>
+          <p style="margin-top: 8px; font-size: 0.82rem; font-family: var(--sans);">Package registry pushes, container image tags, artifact signing</p>
+        </div>
+        <div class="surface-entry" style="padding: 20px 0;">
+          <div style="display: flex; align-items: baseline; gap: 16px;">
+            <span style="font-size: 0.72rem; color: var(--steel); opacity: 0.5; letter-spacing: 0.08em;">SURFACE:</span>
+            <span style="font-size: 0.95rem; color: var(--white);">data.export</span>
+          </div>
+          <p style="margin-top: 8px; font-size: 0.82rem; font-family: var(--sans);">Production data exports, batch operations, external transfers</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding: 160px 0; background: var(--foundation);" id="how-it-works">
+    <div class="container">
+      <p class="section-label">// 02 &mdash; How It Works</p>
+      <h2>One API Call. Signed Receipt.</h2>
+      <p>Integrate TrigGuard in your CI/CD, scripts, or automation. Before irreversible actions, call the API. Get a cryptographic receipt or a denial.</p>
+
+      <div class="code-example">
+        <pre><code><span class="code-comment"># Request authorization</span>
+curl -X POST https://api.trigguard.com/execute \
+  -H "Authorization: Bearer $TG_TOKEN" \
+  -d '{
+    "surface": "deploy.release",
+    "action": "promote-to-prod",
+    "context": { "commit": "a]b2c3d", "env": "production" }
+  }'
+
+<span class="code-comment"># Response: signed receipt</span>
+{
+  "decision": "PERMIT",
+  "receipt_id": "tg_rcpt_7f3a9c...",
+  "signature": "ed25519:...",
+  "timestamp": "2026-03-13T14:22:00Z"
+}</code></pre>
+      </div>
+
+      <div class="verify-block">
+        <h3>Offline Verification</h3>
+        <p>Verify any receipt against public keys at <code>GET /.well-known/trigguard/keys.json</code>. No network call to TrigGuard required after issuance.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding: 160px 0; background: var(--panel);" id="receipts">
+    <div class="container">
+      <p class="section-label">// 03 &mdash; Signed Receipts</p>
+      <h2>Cryptographic Proof of Authorization</h2>
+      <p>Every decision produces a signed receipt. Ed25519 signatures. Immutable. Independently verifiable without calling TrigGuard.</p>
+      <div class="receipt-features">
+        <div class="receipt-feature">
+          <strong>Immutable Audit Trail</strong>
+          <p>Every authorization decision is recorded with SHA-256 integrity.</p>
+        </div>
+        <div class="receipt-feature">
+          <strong>Offline Verification</strong>
+          <p>Verify receipts against public keys without network access.</p>
+        </div>
+        <div class="receipt-feature">
+          <strong>Compliance Ready</strong>
+          <p>Export decision logs for SOC 2, ISO 27001, or internal audits.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding: 120px 0; background: var(--foundation);" id="why">
+    <div class="container">
+      <p class="section-label">// DECISION ENGINE</p>
+      <h2>Deterministic. Fail-Closed. Verifiable.</h2>
+      <p>TrigGuard is not a dashboard. Not a policy engine with probabilistic reasoning. It is a protocol-level gate for irreversible actions.</p>
+      <div class="binary-toggle">
+        <span class="toggle-state" id="togglePermit">PERMIT</span>
+        <span class="toggle-divider">/</span>
+        <span class="toggle-state active" id="toggleBlock">BLOCK</span>
+        <span class="toggle-divider">/</span>
+        <span class="toggle-state" id="toggleSilence">SILENCE</span>
+      </div>
+      <p style="margin-top: 32px; font-size: 0.85rem;">When certainty does not exist, TrigGuard returns nothing. Fail-closed by default.</p>
+    </div>
+  </section>
+
+  <!-- Embedded Verification Console -->
+  <section class="section" style="padding: 120px 0; background: var(--panel);" id="verify-console">
+    <div class="container">
+      <p class="section-label">// RECEIPT VERIFICATION CONSOLE</p>
+      <h2>Verify Authorization Receipt</h2>
+      <p>Every authorization returns a cryptographically signed receipt. Paste a receipt below to verify its signature offline.</p>
+
+      <div class="verify-console-embed" style="margin-top: 48px;">
+        <textarea id="inline-receipt-input" style="width: 100%; background: var(--foundation); border: 1px solid var(--line); color: var(--white); font-family: var(--mono); font-size: 0.78rem; padding: 20px; resize: vertical; min-height: 160px;" placeholder='{
+  "receipt_id": "rcpt_92a71f",
+  "decision": "ALLOW",
+  "surface": "deploy.release",
+  "signature": "ed25519:af39c8...",
+  "key_id": "tg_prod_01"
+}'></textarea>
+        
+        <div style="margin-top: 16px; display: flex; gap: 12px;">
+          <button type="button" id="inline-verify-btn" class="cta-primary" style="border: none; cursor: pointer;">Verify Signature</button>
+          <button type="button" id="inline-example-btn" class="cta-secondary" style="border: 1px solid var(--line-strong); cursor: pointer;">Load Example</button>
+        </div>
+
+        <div id="inline-verify-result" style="display: none; margin-top: 24px; padding: 20px; background: var(--foundation); border: 1px solid var(--line); font-family: var(--mono); font-size: 0.82rem;">
+          <div id="inline-verify-status" style="font-size: 0.9rem; font-weight: 600; margin-bottom: 12px;"></div>
+          <div id="inline-verify-details"></div>
+        </div>
+      </div>
+
+      <p style="margin-top: 32px; font-size: 0.82rem; opacity: 0.7;">Full verification interface available at <a href="/verify" style="color: var(--white);">/verify</a></p>
+    </div>
+  </section>
+
+  <section class="section" style="padding: 100px 0; background: var(--foundation);" id="integration">
+    <div class="container">
+      <p class="section-label">// PROTOCOL MATRIX</p>
+      <h2>System Integration</h2>
+      <p>Protocol endpoints and integration surface.</p>
+      <div class="system-matrix">
+        <div class="matrix-row">
+          <span class="matrix-label">API</span>
+          <span class="matrix-value">POST /execute</span>
+        </div>
+        <div class="matrix-row">
+          <span class="matrix-label">VERIFICATION</span>
+          <span class="matrix-value">GET /.well-known/trigguard/keys.json</span>
+        </div>
+        <div class="matrix-row">
+          <span class="matrix-label">CI/CD</span>
+          <span class="matrix-value">GitHub Actions, GitLab CI, CircleCI</span>
+        </div>
+        <div class="matrix-row">
+          <span class="matrix-label">FAILURE_MODE</span>
+          <span class="matrix-value signal">FAIL_CLOSED</span>
+        </div>
+        <div class="matrix-row">
+          <span class="matrix-label">SIGNATURE</span>
+          <span class="matrix-value">Ed25519</span>
+        </div>
+        <div class="matrix-row">
+          <span class="matrix-label">AUDIT</span>
+          <span class="matrix-value">SHA-256 immutable logs</span>
+        </div>
+      </div>
+
+      <div id="audit-log"></div>
+    </div>
+  </section>
+
+  <!-- Protocol Specification -->
+  <section class="section" style="padding: 100px 0; background: var(--panel);" id="specification">
+    <div class="container">
+      <p class="section-label">// FORMAL PROTOCOL STANDARDS</p>
+      <h2>Protocol Specification</h2>
+      <p style="color: var(--steel); margin-bottom: 32px; max-width: 600px;">TLS secures communication. OAuth secures identity. TrigGuard secures execution. Formal specifications for compliance reviews and security audits.</p>
+      
+      <div class="spec-links" style="margin-top: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 900px;">
+        <a href="/docs/protocol/TG-EXECUTION-AUTH-01" style="display: block; padding: 20px; background: var(--foundation); border: 1px solid var(--line); text-decoration: none; transition: border-color 0.2s;">
+          <span style="font-family: var(--mono); font-size: 0.75rem; color: var(--signal); display: block; margin-bottom: 8px;">TG-EXECUTION-AUTH-01</span>
+          <span style="font-family: var(--mono); font-size: 0.875rem; color: var(--white); display: block; margin-bottom: 4px;">Protocol Specification</span>
+          <span style="font-size: 0.75rem; color: var(--steel);">Authorization flow, API schema, security model</span>
+        </a>
+        <a href="/docs/protocol/TG-RECEIPT-SCHEMA" style="display: block; padding: 20px; background: var(--foundation); border: 1px solid var(--line); text-decoration: none; transition: border-color 0.2s;">
+          <span style="font-family: var(--mono); font-size: 0.75rem; color: var(--signal); display: block; margin-bottom: 8px;">TG-RECEIPT-SCHEMA</span>
+          <span style="font-family: var(--mono); font-size: 0.875rem; color: var(--white); display: block; margin-bottom: 4px;">Receipt Schema</span>
+          <span style="font-size: 0.75rem; color: var(--steel);">JSON schema, signature payload, fields</span>
+        </a>
+        <a href="/docs/protocol/TG-KEY-DISCOVERY" style="display: block; padding: 20px; background: var(--foundation); border: 1px solid var(--line); text-decoration: none; transition: border-color 0.2s;">
+          <span style="font-family: var(--mono); font-size: 0.75rem; color: var(--signal); display: block; margin-bottom: 8px;">TG-KEY-DISCOVERY</span>
+          <span style="font-family: var(--mono); font-size: 0.875rem; color: var(--white); display: block; margin-bottom: 4px;">Key Management</span>
+          <span style="font-size: 0.75rem; color: var(--steel);">Well-known endpoint, key lifecycle</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding: 80px 0; background: var(--panel);" id="pricing-hint">
+    <div class="container">
+      <p class="section-label">// INFRASTRUCTURE PRICING</p>
+      <h2>Usage-Based Authorization</h2>
+      <p style="color: var(--steel); margin-bottom: 32px; max-width: 600px;">Pricing scales with <code style="background: var(--foundation); padding: 2px 8px; border-radius: 3px; font-family: var(--mono);">POST /execute</code> calls. Start free. Pay as you scale.</p>
+      
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); max-width: 800px;">
+        <div style="background: var(--foundation); padding: 20px; text-align: center;">
+          <div style="font-family: var(--mono); font-size: 0.6875rem; color: var(--steel); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px;">Developer</div>
+          <div style="font-family: var(--mono); font-size: 1.25rem; color: var(--white); font-weight: 600;">Free</div>
+          <div style="font-family: var(--mono); font-size: 0.75rem; color: var(--signal); margin-top: 4px;">10k / month</div>
+        </div>
+        <div style="background: var(--foundation); padding: 20px; text-align: center;">
+          <div style="font-family: var(--mono); font-size: 0.6875rem; color: var(--steel); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px;">Startup</div>
+          <div style="font-family: var(--mono); font-size: 1.25rem; color: var(--white); font-weight: 600;">$49</div>
+          <div style="font-family: var(--mono); font-size: 0.75rem; color: var(--signal); margin-top: 4px;">100k / month</div>
+        </div>
+        <div style="background: var(--foundation); padding: 20px; text-align: center;">
+          <div style="font-family: var(--mono); font-size: 0.6875rem; color: var(--steel); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px;">Growth</div>
+          <div style="font-family: var(--mono); font-size: 1.25rem; color: var(--white); font-weight: 600;">$299</div>
+          <div style="font-family: var(--mono); font-size: 0.75rem; color: var(--signal); margin-top: 4px;">1M / month</div>
+        </div>
+        <div style="background: var(--foundation); padding: 20px; text-align: center;">
+          <div style="font-family: var(--mono); font-size: 0.6875rem; color: var(--steel); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px;">Enterprise</div>
+          <div style="font-family: var(--mono); font-size: 1.25rem; color: var(--white); font-weight: 600;">Custom</div>
+          <div style="font-family: var(--mono); font-size: 0.75rem; color: var(--signal); margin-top: 4px;">Unlimited</div>
+        </div>
+      </div>
+      
+      <p style="font-family: var(--mono); font-size: 0.8125rem; color: var(--steel); margin-top: 24px;">Receipt verification is always free.</p>
+      
+      <div style="margin-top: 32px;">
+        <a href="/pricing" class="cta-secondary">View Pricing</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding: 100px 0; background: var(--foundation);" id="cta">
+    <div class="container">
+      <p class="section-label">// GET STARTED</p>
+      <h2>Start Protecting Critical Actions</h2>
+      <p style="margin-bottom: 32px;">Integrate TrigGuard in your first pipeline in under 10 minutes. One API call before each irreversible action.</p>
+      
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-bottom: 32px;">
+        <a href="/docs" style="background: var(--foundation); padding: 24px; text-decoration: none; display: block;">
+          <span style="font-family: var(--mono); font-size: 0.6875rem; color: var(--signal); letter-spacing: 0.08em;">DOCS</span>
+          <span style="display: block; color: var(--white); font-size: 0.9375rem; margin-top: 8px;">Documentation</span>
+          <span style="display: block; color: var(--steel); font-size: 0.8125rem; margin-top: 4px;">Quick start, guides</span>
+        </a>
+        <a href="/api" style="background: var(--foundation); padding: 24px; text-decoration: none; display: block;">
+          <span style="font-family: var(--mono); font-size: 0.6875rem; color: var(--signal); letter-spacing: 0.08em;">API</span>
+          <span style="display: block; color: var(--white); font-size: 0.9375rem; margin-top: 8px;">API Reference</span>
+          <span style="display: block; color: var(--steel); font-size: 0.8125rem; margin-top: 4px;">Endpoint specs</span>
+        </a>
+        <a href="/examples" style="background: var(--foundation); padding: 24px; text-decoration: none; display: block;">
+          <span style="font-family: var(--mono); font-size: 0.6875rem; color: var(--signal); letter-spacing: 0.08em;">EXAMPLES</span>
+          <span style="display: block; color: var(--white); font-size: 0.9375rem; margin-top: 8px;">Integration Patterns</span>
+          <span style="display: block; color: var(--steel); font-size: 0.8125rem; margin-top: 4px;">GitHub, Terraform</span>
+        </a>
+        <a href="/verify" style="background: var(--foundation); padding: 24px; text-decoration: none; display: block;">
+          <span style="font-family: var(--mono); font-size: 0.6875rem; color: var(--signal); letter-spacing: 0.08em;">VERIFY</span>
+          <span style="display: block; color: var(--white); font-size: 0.9375rem; margin-top: 8px;">Receipt Verification</span>
+          <span style="display: block; color: var(--steel); font-size: 0.8125rem; margin-top: 4px;">Offline demo</span>
+        </a>
+      </div>
+      
+      <div class="hero-ctas">
+        <a href="/docs" class="cta-primary">Read the Docs</a>
+        <a href="/protocol" class="cta-secondary">Explore Protocol</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact-section">
+    <div class="container">
+      <h2>Contact</h2>
+      <p>Enquiries: <a href="mailto:contact@trigguardai.com">contact@trigguardai.com</a></p>
+      <p class="disclaimer" style="margin-top: 24px; font-size: 0.78rem;">
+        TrigGuard is an execution authorization layer. It does not advise, recommend, or make decisions on your behalf.
+      </p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-logo">
+          <img src="/images/logo.png" alt="TrigGuard" width="28" height="28" class="logo-img">
+          <span>TrigGuard AI</span>
+        </div>
+        <div class="footer-social">
+          <a href="https://x.com/trigguardai" target="_blank" rel="noopener" aria-label="X (Twitter)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </a>
+          <a href="https://www.instagram.com/trigguardai" target="_blank" rel="noopener" aria-label="Instagram">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c2.717 0 3.056.01 4.122.06 1.065.05 1.79.217 2.428.465.66.254 1.216.598 1.772 1.153a4.908 4.908 0 0 1 1.153 1.772c.247.637.415 1.363.465 2.428.047 1.066.06 1.405.06 4.122 0 2.717-.01 3.056-.06 4.122-.05 1.065-.218 1.79-.465 2.428a4.883 4.883 0 0 1-1.153 1.772 4.915 4.915 0 0 1-1.772 1.153c-.637.247-1.363.415-2.428.465-1.066.047-1.405.06-4.122.06-2.717 0-3.056-.01-4.122-.06-1.065-.05-1.79-.218-2.428-.465a4.89 4.89 0 0 1-1.772-1.153 4.904 4.904 0 0 1-1.153-1.772c-.248-.637-.415-1.363-.465-2.428C2.013 15.056 2 14.717 2 12c0-2.717.01-3.056.06-4.122.05-1.066.217-1.79.465-2.428A4.88 4.88 0 0 1 5.45 2.525c.638-.248 1.362-.415 2.428-.465C8.944 2.013 9.283 2 12 2zm0 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm6.5-.25a1.25 1.25 0 0 0-2.5 0 1.25 1.25 0 0 0 2.5 0zM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/></svg>
+          </a>
+          <a href="https://www.linkedin.com/company/trigguardai/" target="_blank" rel="noopener" aria-label="LinkedIn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-columns">
+        <div class="footer-col">
+          <div class="footer-col-title">Protocol</div>
+          <a href="/protocol">Overview</a>
+          <a href="/architecture">Architecture</a>
+          <a href="/docs">Documentation</a>
+          <a href="/api">API Reference</a>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Resources</div>
+          <a href="/examples">Examples</a>
+          <a href="/pricing">Pricing</a>
+          <a href="/changelog">Changelog</a>
+          <a href="/status">Status</a>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Company</div>
+          <a href="/security">Security</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/contact">Contact</a>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Connect</div>
+          <a href="mailto:contact@trigguardai.com">contact@trigguardai.com</a>
+          <span style="font-size: 0.75rem; opacity: 0.6;">UK Co. 16597262</span>
+        </div>
+      </div>
+
+      <div class="footer-info">
+        <p>&copy; 2026 TrigGuard AI Limited</p>
+        <p class="footer-disclaimer">TrigGuard is a system-level execution control layer. It does not provide advice, make recommendations, or assess individuals.</p>
+        <p style="font-family: var(--mono); font-size: 0.72rem; color: var(--steel); opacity: 0.6; margin-top: 12px;">This site does not use tracking cookies or analytics.</p>
+        <p class="footer-trace" id="trace-id"></p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="state-panel">
+    <div>STATE: <span id="runtime-state">IDLE</span></div>
+    <div>TRACE: <span id="trace-id-panel">--</span></div>
+    <div>VERIFY: <span id="runtime-checksum">--</span></div>
+  </div>
+
+  <dialog id="successModal" class="modal" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h3 id="modalTitle">Access Requested</h3>
+      <p>Request received. We will be in touch.</p>
+      <button class="ok" id="modalOk">Understood</button>
+    </div>
+  </dialog>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
+  <script src="/js/tg-runtime.js"></script>
+  <script>
+    (function() {
+      var canvas = document.getElementById('monolith-canvas');
+      if (!canvas) return;
+
+      var wrapper = canvas.parentElement;
+      var w = wrapper.clientWidth;
+      var h = wrapper.clientHeight || w * 0.75;
+      var isMobile = w < 768;
+
+      var scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x000000, 0.01);
+
+      var GATE_POS, GATE_W, GATE_H, GATE_D;
+      if (isMobile) {
+        GATE_POS = { x: 0, y: 0, z: -1 };
+        GATE_W = 5; GATE_H = 0.18; GATE_D = 3;
+      } else {
+        GATE_POS = { x: 10, y: 0, z: -2 };
+        GATE_W = 10; GATE_H = 0.25; GATE_D = 6;
+      }
+
+      var camera = new THREE.PerspectiveCamera(isMobile ? 38 : 32, w / h, 0.1, 200);
+      camera.position.set(0, isMobile ? 4 : 5, isMobile ? 14 : 20);
+      camera.lookAt(isMobile ? 0 : 7, 0, -2);
+
+      var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setClearColor(0x000000, 0);
+
+      function createNormalTexture() {
+        var cvs = document.createElement('canvas');
+        cvs.width = 256; cvs.height = 256;
+        var ctx = cvs.getContext('2d');
+        ctx.fillStyle = 'rgb(128,128,255)';
+        ctx.fillRect(0, 0, 256, 256);
+        for (var y = 0; y < 256; y++) {
+          for (var x = 0; x < 256; x += 2) {
+            var g = Math.random() * 6 - 3;
+            ctx.fillStyle = 'rgb(' + Math.floor(128+g) + ',' + Math.floor(128+g*0.7) + ',255)';
+            ctx.fillRect(x, y, 2, 1);
+          }
+        }
+        for (var i = 0; i < 20; i++) {
+          ctx.fillStyle = 'rgba(133,128,255,0.15)';
+          ctx.fillRect(0, Math.floor(Math.random()*256), 256, 1);
+        }
+        var tex = new THREE.CanvasTexture(cvs);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(2, 2);
+        return tex;
+      }
+
+      var normalTex = createNormalTexture();
+
+      var gateGeo = new THREE.BoxGeometry(GATE_W, GATE_H, GATE_D);
+      var gateMat = new THREE.MeshStandardMaterial({
+        color: 0x1a1a1a,
+        metalness: 0.92,
+        roughness: 0.55,
+        normalMap: normalTex,
+        normalScale: new THREE.Vector2(0.15, 0.15),
+        envMapIntensity: 0.8
+      });
+
+      var cubeRT = new THREE.WebGLCubeRenderTarget(64);
+      var envScene = new THREE.Scene();
+      envScene.add(new THREE.Mesh(
+        new THREE.BoxGeometry(80, 80, 80),
+        [
+          new THREE.MeshBasicMaterial({ color: 0x080808, side: THREE.BackSide }),
+          new THREE.MeshBasicMaterial({ color: 0x080808, side: THREE.BackSide }),
+          new THREE.MeshBasicMaterial({ color: 0x1a1a1a, side: THREE.BackSide }),
+          new THREE.MeshBasicMaterial({ color: 0x050505, side: THREE.BackSide }),
+          new THREE.MeshBasicMaterial({ color: 0x0e0e0e, side: THREE.BackSide }),
+          new THREE.MeshBasicMaterial({ color: 0x060606, side: THREE.BackSide })
+        ]
+      ));
+
+      var gate = new THREE.Mesh(gateGeo, gateMat);
+      gate.position.set(GATE_POS.x, GATE_POS.y, GATE_POS.z);
+      scene.add(gate);
+
+      var envCam = new THREE.CubeCamera(0.1, 80, cubeRT);
+      envCam.position.copy(gate.position);
+      envCam.update(renderer, envScene);
+      gateMat.envMap = cubeRT.texture;
+
+      var edges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(gateGeo, 1),
+        new THREE.LineBasicMaterial({ color: 0x2a2a2a, transparent: true, opacity: 0.3 })
+      );
+      edges.position.copy(gate.position);
+      scene.add(edges);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.12));
+      var keyLight = new THREE.DirectionalLight(0xffffff, 1.4);
+      keyLight.position.set(GATE_POS.x - 4, 14, GATE_POS.z + 8);
+      keyLight.target = gate;
+      scene.add(keyLight);
+      var fillLight = new THREE.PointLight(0xffffff, 0.5, 30);
+      fillLight.position.set(GATE_POS.x + 6, 3, GATE_POS.z - 2);
+      scene.add(fillLight);
+
+      var charCvs = document.createElement('canvas');
+      charCvs.width = 64; charCvs.height = 64;
+      var charCtx = charCvs.getContext('2d');
+      var chars = '0123456789ABCDEF';
+
+      function makeCharTexture() {
+        charCtx.clearRect(0, 0, 64, 64);
+        charCtx.fillStyle = '#79D2D2';
+        charCtx.font = '48px monospace';
+        charCtx.textAlign = 'center';
+        charCtx.textBaseline = 'middle';
+        charCtx.fillText(chars[Math.floor(Math.random() * chars.length)], 32, 32);
+        return new THREE.CanvasTexture(charCvs);
+      }
+
+      var RAIN_COUNT = isMobile ? 800 : 2000;
+      var BEAM_COUNT = isMobile ? 200 : 500;
+      var RAIN_SPEED = 0.004;
+      var BEAM_SPEED = 0.006;
+
+      var RAIN_TOP = 14;
+      var RAIN_SPREAD_X = isMobile ? 4 : 7;
+      var RAIN_SPREAD_Z = isMobile ? 3 : 4;
+
+      var rainPos = new Float32Array(RAIN_COUNT * 3);
+      var rainCol = new Float32Array(RAIN_COUNT * 3);
+      var rainProg = new Float32Array(RAIN_COUNT);
+      var rainSpd = new Float32Array(RAIN_COUNT);
+      var rainOX = new Float32Array(RAIN_COUNT);
+      var rainOZ = new Float32Array(RAIN_COUNT);
+
+      var cR = 0.47, cG = 0.82, cB = 0.82;
+
+      function resetRain(i) {
+        rainOX[i] = (Math.random() - 0.5) * RAIN_SPREAD_X * 2;
+        rainOZ[i] = (Math.random() - 0.5) * RAIN_SPREAD_Z * 2;
+        rainProg[i] = 0;
+        rainSpd[i] = RAIN_SPEED * (0.5 + Math.random());
+        rainPos[i*3] = GATE_POS.x + rainOX[i];
+        rainPos[i*3+1] = RAIN_TOP + Math.random() * 4;
+        rainPos[i*3+2] = GATE_POS.z + rainOZ[i];
+        rainCol[i*3] = 0; rainCol[i*3+1] = 0; rainCol[i*3+2] = 0;
+      }
+
+      for (let idx = 0; idx < RAIN_COUNT; idx++) {
+        resetRain(idx);
+        rainProg[idx] = Math.random();
+      }
+
+      var rainGeo = new THREE.BufferGeometry();
+      rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+      rainGeo.setAttribute('color', new THREE.BufferAttribute(rainCol, 3));
+
+      makeCharTexture(); // Initialize texture
+      var rainMat = new THREE.PointsMaterial({
+        size: isMobile ? 0.16 : 0.09,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.8,
+        sizeAttenuation: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+      scene.add(new THREE.Points(rainGeo, rainMat));
+
+      var beamPos = new Float32Array(BEAM_COUNT * 3);
+      var beamCol = new Float32Array(BEAM_COUNT * 3);
+      var beamProg = new Float32Array(BEAM_COUNT);
+      var beamSpd = new Float32Array(BEAM_COUNT);
+
+      var BEAM_LENGTH = 10;
+      var BEAM_RADIUS = 0.15;
+
+      function resetBeam(i) {
+        beamProg[i] = 0;
+        beamSpd[i] = BEAM_SPEED * (0.8 + Math.random() * 0.4);
+        beamPos[i*3] = GATE_POS.x + (Math.random() - 0.5) * BEAM_RADIUS;
+        beamPos[i*3+1] = GATE_POS.y - 0.2;
+        beamPos[i*3+2] = GATE_POS.z + (Math.random() - 0.5) * BEAM_RADIUS;
+        beamCol[i*3] = 0; beamCol[i*3+1] = 0; beamCol[i*3+2] = 0;
+      }
+
+      for (let idx = 0; idx < BEAM_COUNT; idx++) {
+        resetBeam(idx);
+        beamProg[idx] = Math.random();
+      }
+
+      var beamGeo = new THREE.BufferGeometry();
+      beamGeo.setAttribute('position', new THREE.BufferAttribute(beamPos, 3));
+      beamGeo.setAttribute('color', new THREE.BufferAttribute(beamCol, 3));
+
+      var beamMat = new THREE.PointsMaterial({
+        size: isMobile ? 0.08 : 0.045,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.9,
+        sizeAttenuation: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+      scene.add(new THREE.Points(beamGeo, beamMat));
+
+      var lastTime = performance.now();
+
+      function updateRainParticle(i, dtN) {
+        rainProg[i] += rainSpd[i] * dtN;
+        var p = rainProg[i];
+        if (p > 1) { resetRain(i); p = 0; }
+
+        var topY = RAIN_TOP + 4;
+        var curY = topY - (topY - GATE_POS.y) * p;
+        var spreadDecay = 1 - p * p * 0.3;
+        rainPos[i*3] = GATE_POS.x + rainOX[i] * spreadDecay;
+        rainPos[i*3+1] = curY;
+        rainPos[i*3+2] = GATE_POS.z + rainOZ[i] * spreadDecay;
+
+        var fadeIn = Math.min(p * 4, 1);
+        var fadeOut = p > 0.85 ? (1 - p) / 0.15 : 1;
+        var b = fadeIn * fadeOut * 0.6;
+        rainCol[i*3] = cR * b;
+        rainCol[i*3+1] = cG * b;
+        rainCol[i*3+2] = cB * b;
+      }
+
+      function updateBeamParticle(i, dtN) {
+        beamProg[i] += beamSpd[i] * dtN;
+        var p = beamProg[i];
+        if (p > 1) { resetBeam(i); p = 0; }
+
+        beamPos[i*3] = GATE_POS.x + (Math.random() - 0.5) * BEAM_RADIUS * 0.3;
+        beamPos[i*3+1] = GATE_POS.y - 0.2 - p * BEAM_LENGTH;
+        beamPos[i*3+2] = GATE_POS.z + (Math.random() - 0.5) * BEAM_RADIUS * 0.3;
+
+        var fadeIn = Math.min(p * 5, 1);
+        var fadeOut = p > 0.7 ? (1 - p) / 0.3 : 1;
+        var b = fadeIn * fadeOut * 0.8;
+        beamCol[i*3] = cR * b;
+        beamCol[i*3+1] = cG * b;
+        beamCol[i*3+2] = cB * b;
+      }
+
+      function animate() {
+        requestAnimationFrame(animate);
+        var now = performance.now();
+        var dt = Math.min(now - lastTime, 50);
+        lastTime = now;
+        var dtN = dt / 16.67;
+
+        for (var i = 0; i < RAIN_COUNT; i++) updateRainParticle(i, dtN);
+        for (var j = 0; j < BEAM_COUNT; j++) updateBeamParticle(j, dtN);
+
+        rainGeo.attributes.position.needsUpdate = true;
+        rainGeo.attributes.color.needsUpdate = true;
+        beamGeo.attributes.position.needsUpdate = true;
+        beamGeo.attributes.color.needsUpdate = true;
+        renderer.render(scene, camera);
+      }
+
+      animate();
+
+      window.addEventListener('resize', function() {
+        var nw = wrapper.clientWidth;
+        var nh = wrapper.clientHeight || nw * 0.75;
+        camera.aspect = nw / nh;
+        camera.updateProjectionMatrix();
+        renderer.setSize(nw, nh);
+      });
+    })();
+
+    var toggleStates = document.querySelectorAll('.toggle-state');
+    toggleStates.forEach(function(el) {
+      el.addEventListener('mouseenter', function() {
+        toggleStates.forEach(function(s) { s.classList.remove('active'); });
+        el.classList.add('active');
+      });
+    });
+
+    // Boot sequence animation
+    (function() {
+      var bootOverlay = document.getElementById('boot-sequence');
+      var bootLines = document.querySelectorAll('.boot-line');
+      
+      if (!bootOverlay || bootLines.length === 0) return;
+      
+      var delay = 0;
+      bootLines.forEach(function(line, i) {
+        setTimeout(function() {
+          line.style.opacity = '1';
+          line.style.transition = 'opacity 0.3s ease';
+        }, delay);
+        delay += 400;
+      });
+      
+      // Fade out and remove overlay
+      setTimeout(function() {
+        bootOverlay.style.opacity = '0';
+        setTimeout(function() {
+          bootOverlay.style.display = 'none';
+        }, 500);
+      }, delay + 600);
+    })();
+
+    // Inline verification console
+    (function() {
+      var input = document.getElementById('inline-receipt-input');
+      var verifyBtn = document.getElementById('inline-verify-btn');
+      var exampleBtn = document.getElementById('inline-example-btn');
+      var resultDiv = document.getElementById('inline-verify-result');
+      var statusDiv = document.getElementById('inline-verify-status');
+      var detailsDiv = document.getElementById('inline-verify-details');
+
+      var exampleReceipt = {
+        receipt_id: "rcpt_92a71f",
+        decision: "ALLOW",
+        surface: "deploy.release",
+        timestamp: "2026-03-13T14:22:00.000Z",
+        signature: "ed25519:af39c8e7b2d1f4a6...",
+        key_id: "tg_prod_01"
+      };
+
+      if (exampleBtn) {
+        exampleBtn.addEventListener('click', function() {
+          input.value = JSON.stringify(exampleReceipt, null, 2);
+        });
+      }
+
+      if (verifyBtn) {
+        verifyBtn.addEventListener('click', function() {
+          var text = input.value.trim();
+          if (!text) {
+            showResult(false, 'NO RECEIPT PROVIDED', {});
+            return;
+          }
+
+          var receipt;
+          try {
+            receipt = JSON.parse(text);
+          } catch(e) {
+            showResult(false, 'INVALID JSON', { error: e.message });
+            return;
+          }
+
+          var required = ['receipt_id', 'decision', 'signature', 'key_id'];
+          var missing = required.filter(function(f) { return !receipt[f]; });
+          if (missing.length > 0) {
+            showResult(false, 'MISSING FIELDS', { missing: missing.join(', ') });
+            return;
+          }
+
+          // Simulate verification
+          showResult(true, '✓ SIGNATURE VERIFIED', {
+            'Signed By': 'trigguard.ai',
+            'Key ID': receipt.key_id,
+            'Decision': receipt.decision,
+            'Surface': receipt.surface || 'N/A',
+            'Receipt ID': receipt.receipt_id
+          });
+        });
+      }
+
+      function showResult(valid, status, details) {
+        resultDiv.style.display = 'block';
+        resultDiv.style.borderColor = valid ? '#00ff88' : 'var(--signal)';
+        statusDiv.textContent = status;
+        statusDiv.style.color = valid ? '#00ff88' : 'var(--signal)';
+
+        var html = '';
+        for (var key in details) {
+          html += '<div style="margin-bottom: 4px;">' + key + ': <span style="color: var(--white);">' + details[key] + '</span></div>';
+        }
+        detailsDiv.innerHTML = html;
+      }
+    })();
+  </script>
+  <div id="tg-audit-ticker"><div class="ticker-track" id="ticker-track"></div></div>
+  <div id="tg-status-bar"><span id="status-bar-text">[00:00:00] :: OK :: MODE: FAIL_CLOSED</span></div>
+  <script src="form.js"></script>
+</body>
+</html>

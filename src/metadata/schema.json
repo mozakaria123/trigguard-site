@@ -1,0 +1,63 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://trigguardai.com/#organization",
+      "name": "TrigGuard AI",
+      "url": "https://trigguardai.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://trigguardai.com/images/logo.png",
+        "width": 512,
+        "height": 512
+      },
+      "description": "TrigGuard is a deterministic execution authorization layer for irreversible system actions. POST /execute, get a signed receipt, verify offline.",
+      "sameAs": [
+        "https://x.com/TrigGuardAI",
+        "https://www.linkedin.com/company/trigguard-ai"
+      ],
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "email": "contact@trigguardai.com",
+        "contactType": "customer service"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://trigguardai.com/#website",
+      "url": "https://trigguardai.com/",
+      "name": "TrigGuard",
+      "description": "Execution authorization for irreversible actions",
+      "publisher": {
+        "@id": "https://trigguardai.com/#organization"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://trigguardai.com/#product",
+      "name": "TrigGuard",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Any",
+      "description": "A deterministic authorization layer for critical system actions. Authorization for deploy.release, infra.apply, secrets.access, database.migrate, and production.write.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD",
+        "description": "Private beta access"
+      },
+      "featureList": [
+        "POST /execute API endpoint",
+        "Cryptographically signed receipts",
+        "Offline verification via /.well-known/trigguard/keys.json",
+        "GitHub Actions integration",
+        "Terraform integration",
+        "Fail-closed design",
+        "Ed25519 signatures"
+      ],
+      "author": {
+        "@id": "https://trigguardai.com/#organization"
+      }
+    }
+  ]
+}

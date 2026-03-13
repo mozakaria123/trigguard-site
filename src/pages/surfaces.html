@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>Execution Surfaces — TrigGuard Authorization Boundaries</title>
+  <meta name="description" content="TrigGuard execution surfaces: deploy.release, infra.apply, artifact.publish, data.export, database.migrate, secrets.access, production.write. Authorization for irreversible actions.">
+
+  <link rel="icon" type="image/x-icon" href="/favicon/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png">
+  <meta name="theme-color" content="#050505">
+  <link rel="canonical" href="https://trigguardai.com/surfaces">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://trigguardai.com/surfaces">
+  <meta property="og:title" content="Execution Surfaces — TrigGuard Authorization Boundaries">
+  <meta property="og:description" content="Authorization surfaces for deploy.release, infra.apply, artifact.publish, data.export, database.migrate, secrets.access.">
+  <meta property="og:image" content="https://trigguardai.com/og/surfaces.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-mono/style.css" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/main.css">
+  <style>
+    .surface-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+    .surface-name {
+      font-family: var(--mono);
+      font-size: 1.1rem;
+      color: var(--white);
+      letter-spacing: 0.02em;
+      margin-bottom: 12px;
+    }
+    .surface-desc {
+      color: var(--steel);
+      font-size: 0.88rem;
+      line-height: 1.65;
+      margin-bottom: 20px;
+      max-width: 60ch;
+    }
+    .surface-examples {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--steel);
+      opacity: 0.7;
+    }
+    .surface-examples span {
+      display: inline-block;
+      background: rgba(255,255,255,0.03);
+      padding: 4px 10px;
+      margin-right: 8px;
+      margin-bottom: 8px;
+      border: 1px solid var(--line);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="container">
+      <div class="logo-container">
+        <a href="/">
+          <img src="/images/logo.png" alt="TrigGuard" width="36" height="36" class="logo-img">
+        </a>
+        <div class="logo-meta">
+          <span class="logo-name">TRIGGUARD</span>
+          <span class="logo-divider"></span>
+          <span class="logo-rev">EXEC_SURFACES</span>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="/">home</a>
+        <a href="/protocol">protocol</a>
+        <a href="/architecture">architecture</a>
+        <a href="/docs">docs</a>
+        <a href="/verify">verify</a>
+        <a href="/pricing">pricing</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>Execution Surfaces</h1>
+      <p>TrigGuard authorizes actions at defined execution surfaces. Each surface represents a category of irreversible system operations.</p>
+    </div>
+  </section>
+
+  <main class="page-content">
+    <div class="container">
+
+      <section class="section" style="padding: 60px 0; background: transparent; border-top: none;">
+        <p class="section-label">// What is an Execution Surface?</p>
+        <h2>The Authorization Boundary</h2>
+        <p>An execution surface is the point where an action becomes irreversible. TrigGuard sits at this boundary and authorizes (or blocks) the action before it executes.</p>
+        <p style="margin-top: 16px;">Each surface has its own policy configuration, audit trail, and receipt format. You choose which surfaces to protect.</p>
+      </section>
+
+      <section class="section" style="padding: 60px 0;">
+        <p class="section-label">// Core Surfaces</p>
+
+        <div class="surface-card">
+          <h3 class="surface-name">deploy.release</h3>
+          <p class="surface-desc">Production deployments, release promotions, rollback decisions. Any action that changes what code is running in production.</p>
+          <div class="surface-examples">
+            <span>kubectl apply</span>
+            <span>helm upgrade</span>
+            <span>argo sync</span>
+            <span>release promotion</span>
+          </div>
+        </div>
+
+        <div class="surface-card">
+          <h3 class="surface-name">infra.apply</h3>
+          <p class="surface-desc">Infrastructure changes that modify cloud resources. State changes that are expensive or impossible to reverse.</p>
+          <div class="surface-examples">
+            <span>terraform apply</span>
+            <span>pulumi up</span>
+            <span>cloudformation deploy</span>
+            <span>crossplane sync</span>
+          </div>
+        </div>
+
+        <div class="surface-card">
+          <h3 class="surface-name">artifact.publish</h3>
+          <p class="surface-desc">Publishing artifacts to registries, signing releases, pushing container images. Once published, artifacts may be pulled by downstream systems.</p>
+          <div class="surface-examples">
+            <span>docker push</span>
+            <span>npm publish</span>
+            <span>pypi upload</span>
+            <span>oci push</span>
+          </div>
+        </div>
+
+        <div class="surface-card">
+          <h3 class="surface-name">database.migrate</h3>
+          <p class="surface-desc">Schema changes, data migrations, DDL operations. Changes that alter database structure or move large amounts of data.</p>
+          <div class="surface-examples">
+            <span>rails db:migrate</span>
+            <span>flyway migrate</span>
+            <span>prisma migrate</span>
+            <span>alembic upgrade</span>
+          </div>
+        </div>
+
+        <div class="surface-card">
+          <h3 class="surface-name">secrets.access</h3>
+          <p class="surface-desc">Credential retrieval, KMS decryption, vault reads. Access to sensitive material that could be exfiltrated or misused.</p>
+          <div class="surface-examples">
+            <span>vault read</span>
+            <span>aws kms decrypt</span>
+            <span>gcp secret access</span>
+            <span>1password get</span>
+          </div>
+        </div>
+
+        <div class="surface-card">
+          <h3 class="surface-name">data.export</h3>
+          <p class="surface-desc">Bulk data exports, backup downloads, report generation. Actions that move significant data outside the system boundary.</p>
+          <div class="surface-examples">
+            <span>pg_dump</span>
+            <span>data pipeline export</span>
+            <span>analytics extract</span>
+            <span>backup download</span>
+          </div>
+        </div>
+
+        <div class="surface-card">
+          <h3 class="surface-name">production.write</h3>
+          <p class="surface-desc">Direct writes to production databases, manual data modifications, batch operations against live systems.</p>
+          <div class="surface-examples">
+            <span>psql production</span>
+            <span>redis-cli prod</span>
+            <span>mongo shell</span>
+            <span>batch update</span>
+          </div>
+        </div>
+
+      </section>
+
+      <section class="section" style="padding: 80px 0;">
+        <p class="section-label">// Custom Surfaces</p>
+        <h2>Define Your Own</h2>
+        <p>TrigGuard supports custom execution surfaces. Define surfaces that match your organization's risk model.</p>
+
+        <div class="code-example" style="margin-top: 32px;">
+          <pre><code><span class="code-comment"># Custom surface example</span>
+{
+  "surface": "payment.authorize",
+  "action": "transfer-over-10k",
+  "context": {
+    "amount": 15000,
+    "currency": "USD",
+    "recipient": "external"
+  }
+}</code></pre>
+        </div>
+
+        <div class="verify-block" style="margin-top: 32px;">
+          <h3>Surface Naming Convention</h3>
+          <p>Surfaces use dot notation: <code>category.action</code>. Keep names short, descriptive, and consistent across your organization.</p>
+        </div>
+      </section>
+
+      <section class="section" style="padding: 80px 0 120px;">
+        <p class="section-label">// Get Started</p>
+        <h2>Protect Your First Surface</h2>
+        <p>Start with your highest-risk surface. Most teams begin with <code>deploy.release</code> or <code>infra.apply</code>.</p>
+
+        <div class="hero-ctas" style="margin-top: 32px;">
+          <a href="/developers" class="cta-primary">Integration Guide</a>
+          <a href="/protocol" class="cta-secondary">Protocol Spec</a>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-logo">
+          <img src="/images/logo.png" alt="TrigGuard" width="28" height="28" class="logo-img">
+          <span>TrigGuard</span>
+        </div>
+      </div>
+      <div class="footer-columns">
+        <div class="footer-col">
+          <div class="footer-col-title">Protocol</div>
+          <a href="/protocol">Overview</a>
+          <a href="/architecture">Architecture</a>
+          <a href="/docs">Documentation</a>
+          <a href="/api">API Reference</a>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Resources</div>
+          <a href="/examples">Examples</a>
+          <a href="/pricing">Pricing</a>
+          <a href="/changelog">Changelog</a>
+          <a href="/status">Status</a>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Company</div>
+          <a href="/security">Security</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/contact">Contact</a>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Connect</div>
+          <a href="mailto:contact@trigguardai.com">contact@trigguardai.com</a>
+          <span style="font-size: 0.75rem; opacity: 0.6;">UK Co. 16597262</span>
+        </div>
+      </div>
+      <div class="footer-info">
+        <p>&copy; 2026 TrigGuard AI Limited</p>
+        <p style="font-family: var(--mono); font-size: 0.72rem; color: var(--steel); opacity: 0.6; margin-top: 8px;">This site does not use tracking cookies or analytics.</p>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

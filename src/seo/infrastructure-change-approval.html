@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>Infrastructure Change Approval — Terraform & Pulumi Gate</title>
+  <meta name="description" content="Authorize Terraform apply, Pulumi up, and CloudFormation changes before they execute. Signed receipts for every infra change. Compliance-ready audit trail.">
+
+  <link rel="icon" type="image/x-icon" href="/favicon/favicon.ico">
+  <meta name="theme-color" content="#050505">
+  <link rel="canonical" href="https://trigguardai.com/infrastructure-change-approval">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://trigguardai.com/infrastructure-change-approval">
+  <meta property="og:title" content="Infrastructure Change Approval — Terraform & Pulumi Gate">
+  <meta property="og:description" content="Authorize terraform apply and infrastructure changes. Cryptographic receipts for compliance.">
+  <meta property="og:image" content="https://trigguardai.com/og/infrastructure-approval.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-mono/style.css" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/main.css">
+</head>
+<body>
+
+  <header class="header">
+    <div class="container">
+      <div class="logo-container">
+        <a href="/">
+          <img src="/images/logo.png" alt="TrigGuard" width="36" height="36" class="logo-img">
+        </a>
+        <div class="logo-meta">
+          <span class="logo-name">TRIGGUARD</span>
+          <span class="logo-divider"></span>
+          <span class="logo-rev">INFRA_APPLY</span>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="/">home</a>
+        <a href="/protocol">protocol</a>
+        <a href="/architecture">architecture</a>
+        <a href="/docs">docs</a>
+        <a href="/verify">verify</a>
+        <a href="/pricing">pricing</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>Infrastructure Change Approval</h1>
+      <p>Gate terraform apply, pulumi up, and CloudFormation deployments. Cryptographic proof of every infrastructure change.</p>
+    </div>
+  </section>
+
+  <main class="page-content">
+    <div class="container">
+
+      <section class="section" style="padding: 60px 0; background: transparent; border-top: none;">
+        <h2>Infrastructure Changes Are High-Risk</h2>
+        <p>Terraform apply can delete databases. Pulumi up can expose S3 buckets. CloudFormation can modify IAM roles. These actions are expensive to reverse — often impossible.</p>
+        <p style="margin-top: 16px;">TrigGuard authorizes infrastructure changes before they execute. Every apply gets a signed receipt for your audit trail.</p>
+      </section>
+
+      <section class="section" style="padding: 80px 0;">
+        <h2>Terraform Integration</h2>
+
+        <div class="code-example" style="margin-top: 32px;">
+          <pre><code><span class="code-comment"># CI/CD pipeline with TrigGuard gate</span>
+- name: Terraform Plan
+  run: terraform plan -out=plan.tfplan
+
+- name: Request Authorization
+  uses: trigguard/authorize@v1
+  with:
+    surface: infra.apply
+    action: terraform-apply
+    context: |
+      workspace: production
+      plan_hash: ${{ steps.plan.outputs.hash }}
+      resource_changes: ${{ steps.plan.outputs.changes }}
+
+- name: Terraform Apply
+  if: steps.trigguard.outputs.decision == 'PERMIT'
+  run: |
+    echo "Receipt: ${{ steps.trigguard.outputs.receipt_id }}"
+    terraform apply plan.tfplan</code></pre>
+        </div>
+      </section>
+
+      <section class="section" style="padding: 80px 0;">
+        <h2>What Gets Authorized</h2>
+
+        <div class="spec-grid" style="margin-top: 40px;">
+          <div class="spec-item">
+            <h3>terraform apply</h3>
+            <p>State-changing applies to any workspace. Block destructive changes.</p>
+          </div>
+          <div class="spec-item">
+            <h3>pulumi up</h3>
+            <p>Stack updates with resource creation, modification, or deletion.</p>
+          </div>
+          <div class="spec-item">
+            <h3>cloudformation deploy</h3>
+            <p>Stack deployments and updates. Nested stacks supported.</p>
+          </div>
+          <div class="spec-item">
+            <h3>crossplane sync</h3>
+            <p>GitOps infrastructure reconciliation with external clusters.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" style="padding: 80px 0;">
+        <h2>Policy Examples</h2>
+
+        <div class="system-matrix" style="margin-top: 32px;">
+          <div class="matrix-row">
+            <span class="matrix-label">Block Destructive Changes</span>
+            <span class="matrix-value">No deletes in production without approval</span>
+          </div>
+          <div class="matrix-row">
+            <span class="matrix-label">Plan Review Required</span>
+            <span class="matrix-value">Changes over threshold require human review</span>
+          </div>
+          <div class="matrix-row">
+            <span class="matrix-label">Change Windows</span>
+            <span class="matrix-value">Allow applies only during maintenance windows</span>
+          </div>
+          <div class="matrix-row">
+            <span class="matrix-label">Resource Protection</span>
+            <span class="matrix-value">Block modifications to critical resources</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" style="padding: 80px 0;">
+        <h2>Compliance Benefits</h2>
+        <p>Every infrastructure change produces a signed receipt. Export receipts for SOC 2, ISO 27001, FedRAMP, or internal audits.</p>
+
+        <div class="verify-block" style="margin-top: 32px;">
+          <h3>Audit Trail</h3>
+          <p>Who authorized the change? When? What was the plan hash? Every receipt answers these questions with cryptographic proof.</p>
+        </div>
+      </section>
+
+      <section class="section" style="padding: 80px 0 120px;">
+        <h2>Protect Your Infrastructure</h2>
+        <p>Add TrigGuard to your IaC pipeline. Gate terraform apply in 10 minutes.</p>
+
+        <div class="hero-ctas" style="margin-top: 32px;">
+          <a href="/developers" class="cta-primary">Integration Guide</a>
+          <a href="/contact" class="cta-secondary">Request Access</a>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-logo">
+          <img src="/images/logo.png" alt="TrigGuard" width="28" height="28" class="logo-img">
+          <span>TrigGuard</span>
+        </div>
+      </div>
+      <div class="footer-columns">
+        <div class="footer-col">
+          <div class="footer-col-title">Product</div>
+          <a href="/">Home</a>
+          <a href="/protocol">Protocol</a>
+          <a href="/surfaces">Surfaces</a>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Use Cases</div>
+          <a href="/deployment-authorization">Deploy Authorization</a>
+          <a href="/infrastructure-change-approval">Infra Approval</a>
+          <a href="/ci-cd-governance">CI/CD Governance</a>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Company</div>
+          <a href="/contact">Contact</a>
+          <a href="mailto:contact@trigguardai.com">contact@trigguardai.com</a>
+        </div>
+      </div>
+      <div class="footer-info">
+        <p>&copy; 2026 TrigGuard AI Limited</p>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

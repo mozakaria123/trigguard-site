@@ -1,0 +1,88 @@
+{
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      ".firebaserc",
+      "**/node_modules/**",
+      "archive/**",
+      "examples/**",
+      "docs/**",
+      "TrigGuardAI-Web/**",
+      "README.md",
+      ".git/**",
+      ".firebase/**",
+      ".gitignore",
+      ".DS_Store"
+    ],
+    "rewrites": [
+      { "source": "/", "destination": "/src/pages/index.html" },
+      { "source": "/protocol", "destination": "/src/pages/protocol.html" },
+      { "source": "/verify", "destination": "/src/pages/verify.html" },
+      { "source": "/surfaces", "destination": "/src/pages/surfaces.html" },
+      { "source": "/developers", "destination": "/src/pages/developers.html" },
+      { "source": "/contact", "destination": "/src/pages/contact.html" },
+      { "source": "/pricing", "destination": "/src/pages/pricing.html" },
+      { "source": "/docs", "destination": "/src/pages/docs.html" },
+      { "source": "/api", "destination": "/src/pages/api-reference.html" },
+      { "source": "/examples", "destination": "/src/pages/examples.html" },
+      { "source": "/security", "destination": "/src/pages/security.html" },
+      { "source": "/status", "destination": "/src/pages/status.html" },
+      { "source": "/changelog", "destination": "/src/pages/changelog.html" },
+      { "source": "/privacy", "destination": "/src/pages/privacy.html" },
+      { "source": "/terms", "destination": "/src/pages/terms.html" },
+      { "source": "/architecture", "destination": "/src/pages/architecture.html" },
+      { "source": "/docs/protocol/TG-EXECUTION-AUTH-01", "destination": "/src/specs/TG-EXECUTION-AUTH-01.html" },
+      { "source": "/docs/protocol/TG-RECEIPT-SCHEMA", "destination": "/src/specs/TG-RECEIPT-SCHEMA.html" },
+      { "source": "/docs/protocol/TG-KEY-DISCOVERY", "destination": "/src/specs/TG-KEY-DISCOVERY.html" },
+      { "source": "/deployment-authorization", "destination": "/src/seo/deployment-authorization.html" },
+      { "source": "/infrastructure-change-approval", "destination": "/src/seo/infrastructure-change-approval.html" },
+      { "source": "/ci-cd-governance", "destination": "/src/seo/ci-cd-governance.html" },
+      { "source": "/signed-execution-receipts", "destination": "/src/seo/signed-execution-receipts.html" },
+      { "source": "/data-export-authorization", "destination": "/src/seo/data-export-authorization.html" },
+      { "source": "**", "destination": "/src/pages/404.html" }
+    ],
+    "redirects": [
+      { "source": "/product", "destination": "/protocol", "type": 301 },
+      { "source": "/product/**", "destination": "/protocol", "type": 301 },
+      { "source": "/evidence", "destination": "/surfaces", "type": 301 },
+      { "source": "/runtime", "destination": "/developers", "type": 301 },
+      { "source": "/legal", "destination": "/terms", "type": 301 }
+    ],
+    "headers": [
+      {
+        "source": "**/*.html",
+        "headers": [
+          { "key": "X-Frame-Options", "value": "DENY" },
+          { "key": "X-Content-Type-Options", "value": "nosniff" },
+          { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+          { "key": "X-XSS-Protection", "value": "1; mode=block" },
+          { "key": "Permissions-Policy", "value": "geolocation=(), microphone=(), camera=()" },
+          { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains" },
+          { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.trigguard.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" }
+        ]
+      },
+      {
+        "source": "**/*.@(js|css)",
+        "headers": [
+          { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        ]
+      },
+      {
+        "source": "/.well-known/**",
+        "headers": [
+          { "key": "Access-Control-Allow-Origin", "value": "*" },
+          { "key": "Cache-Control", "value": "public, max-age=3600" }
+        ]
+      },
+      {
+        "source": "/openapi.yaml",
+        "headers": [
+          { "key": "Access-Control-Allow-Origin", "value": "*" },
+          { "key": "Cache-Control", "value": "public, max-age=3600" },
+          { "key": "Content-Type", "value": "text/yaml; charset=utf-8" }
+        ]
+      }
+    ]
+  }
+}

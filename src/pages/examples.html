@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>TrigGuard Examples — Integration Patterns</title>
+  <meta name="description" content="Integration examples for TrigGuard execution authorization. GitHub Actions, Terraform, REST API, CLI patterns for deploy gates, infrastructure authorization, and data export controls.">
+
+  <link rel="icon" type="image/x-icon" href="/favicon/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png">
+  <meta name="theme-color" content="#050505">
+  <link rel="canonical" href="https://trigguardai.com/examples">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://trigguardai.com/examples">
+  <meta property="og:title" content="TrigGuard Examples — Integration Patterns">
+  <meta property="og:description" content="Integration examples. GitHub Actions, Terraform, REST API patterns.">
+  <meta property="og:image" content="https://trigguardai.com/og/examples.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TrigGuard Examples">
+  <meta name="twitter:description" content="Integration patterns for execution authorization.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-mono/style.css" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/main.css">
+  <style>
+    .examples-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1px;
+      background: var(--line);
+      border: 1px solid var(--line);
+      margin-top: 48px;
+    }
+    .example-card {
+      background: var(--foundation);
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+    }
+    .example-card:hover {
+      background: var(--panel);
+    }
+    .example-tag {
+      font-family: var(--mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.1em;
+      margin-bottom: 12px;
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 3px;
+    }
+    .example-tag.ci { background: #662020; color: #ff9999; }
+    .example-tag.infra { background: #1a4030; color: #66ddaa; }
+    .example-tag.api { background: #203355; color: #99ccff; }
+    .example-tag.data { background: #553d1a; color: #ffcc77; }
+    .example-card h3 {
+      font-size: 1.0625rem;
+      margin-bottom: 12px;
+      text-transform: none;
+      letter-spacing: -0.02em;
+    }
+    .example-card h3 a {
+      color: var(--white);
+      text-decoration: none;
+    }
+    .example-card h3 a:hover {
+      color: var(--signal);
+    }
+    .example-card p {
+      font-size: 0.875rem;
+      color: var(--steel);
+      margin: 0 0 16px;
+      flex: 1;
+    }
+    .example-meta {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--steel);
+      opacity: 0.7;
+    }
+    .example-code-preview {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      margin-top: 48px;
+      overflow: hidden;
+    }
+    .example-code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      background: var(--foundation);
+      border-bottom: 1px solid var(--line);
+    }
+    .example-code-title {
+      font-family: var(--mono);
+      font-size: 0.8125rem;
+      color: var(--white);
+    }
+    .example-code-label {
+      font-family: var(--mono);
+      font-size: 0.6875rem;
+      color: var(--signal);
+      letter-spacing: 0.08em;
+    }
+    .example-code-preview pre {
+      margin: 0;
+      padding: 20px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      line-height: 1.6;
+      color: var(--white);
+      overflow-x: auto;
+    }
+    .example-code-preview .comment { color: var(--steel); }
+    .sdk-notice {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 24px;
+      margin-top: 48px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+    .sdk-notice-icon {
+      font-family: var(--mono);
+      font-size: 1rem;
+      color: var(--signal);
+      flex-shrink: 0;
+    }
+    .sdk-notice-content h4 {
+      font-size: 0.9375rem;
+      margin-bottom: 8px;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .sdk-notice-content p {
+      font-size: 0.875rem;
+      margin: 0;
+    }
+    .pattern-section {
+      margin-top: 80px;
+    }
+    .pattern-section h2 {
+      font-size: 1.125rem;
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .pattern-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+    }
+    .pattern-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 24px;
+    }
+    .pattern-card h4 {
+      font-size: 0.9375rem;
+      margin-bottom: 12px;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .pattern-card p {
+      font-size: 0.8125rem;
+      margin: 0;
+    }
+    .pattern-card code {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      background: var(--foundation);
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="container">
+      <div class="logo-container">
+        <a href="/">
+          <img src="/images/logo.png" alt="TrigGuard" width="36" height="36" class="logo-img">
+        </a>
+        <div class="logo-meta">
+          <span class="logo-name">TRIGGUARD</span>
+          <span class="logo-divider"></span>
+          <span class="logo-rev">EXAMPLES</span>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="/">home</a>
+        <a href="/protocol">protocol</a>
+        <a href="/architecture">architecture</a>
+        <a href="/docs">docs</a>
+        <a href="/examples" class="active">examples</a>
+        <a href="/pricing">pricing</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>Integration Examples</h1>
+      <p>Reference patterns for integrating TrigGuard execution authorization into CI/CD pipelines, infrastructure automation, and application workflows.</p>
+    </div>
+  </section>
+
+  <main class="page-content">
+    <div class="container">
+
+      <div class="examples-grid" id="github-actions">
+        <div class="example-card">
+          <span class="example-tag ci">CI/CD</span>
+          <h3><a href="#github-deploy-gate">GitHub Deploy Gate</a></h3>
+          <p>Block production deployments in GitHub Actions until authorized by TrigGuard. Fail-closed if authorization service is unavailable.</p>
+          <span class="example-meta">surface: deploy.release</span>
+        </div>
+        
+        <div class="example-card" id="terraform">
+          <span class="example-tag infra">INFRASTRUCTURE</span>
+          <h3><a href="#terraform-gate">Terraform Pre-Apply Gate</a></h3>
+          <p>Require authorization before terraform apply. Use external data source to gate infrastructure changes.</p>
+          <span class="example-meta">surface: infra.terraform</span>
+        </div>
+        
+        <div class="example-card" id="api">
+          <span class="example-tag api">REST API</span>
+          <h3><a href="#rest-api">REST API Integration</a></h3>
+          <p>Direct API integration using curl, Python, Node.js, or Go. Verify receipts offline.</p>
+          <span class="example-meta">POST /execute</span>
+        </div>
+        
+        <div class="example-card">
+          <span class="example-tag data">DATA</span>
+          <h3><a href="#data-export-gate">Data Export Gate</a></h3>
+          <p>Authorize bulk data exports before allowing download. Log receipt for compliance audit trail.</p>
+          <span class="example-meta">surface: data.export</span>
+        </div>
+        
+        <div class="example-card">
+          <span class="example-tag ci">CI/CD</span>
+          <h3><a href="#database-migrate">Database Migration Gate</a></h3>
+          <p>Require authorization before running database migrations in production environments.</p>
+          <span class="example-meta">surface: data.migrate</span>
+        </div>
+        
+        <div class="example-card" id="cli">
+          <span class="example-tag api">CLI</span>
+          <h3><a href="#cli-pattern">CLI Integration</a></h3>
+          <p>Shell script patterns for command-line authorization. Exit codes, receipt caching, retry logic.</p>
+          <span class="example-meta">shell / bash</span>
+        </div>
+      </div>
+
+      <!-- GitHub Actions Example -->
+      <section id="github-deploy-gate" class="pattern-section">
+        <p class="section-label">// GITHUB ACTIONS</p>
+        <h2>GitHub Deploy Gate</h2>
+        
+        <div class="example-code-preview">
+          <div class="example-code-header">
+            <span class="example-code-title">.github/workflows/deploy.yml</span>
+            <span class="example-code-label">YAML</span>
+          </div>
+          <pre><span class="comment"># Production deployment with TrigGuard authorization gate</span>
+name: Deploy to Production
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  authorize:
+    runs-on: ubuntu-latest
+    outputs:
+      receipt_id: ${{ steps.auth.outputs.receipt_id }}
+    steps:
+      - name: Request TrigGuard Authorization
+        id: auth
+        run: |
+          RESPONSE=$(curl -sf https://api.trigguard.com/execute \
+            -H "Authorization: Bearer ${{ secrets.TG_API_KEY }}" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "surface": "deploy.release",
+              "action": "promote-to-production",
+              "context": {
+                "commit": "${{ github.sha }}",
+                "branch": "${{ github.ref_name }}",
+                "actor": "${{ github.actor }}",
+                "repo": "${{ github.repository }}"
+              }
+            }')
+          
+          DECISION=$(echo "$RESPONSE" | jq -r '.decision')
+          RECEIPT_ID=$(echo "$RESPONSE" | jq -r '.receipt_id')
+          
+          if [ "$DECISION" != "PERMIT" ]; then
+            echo "::error::Authorization denied: $DECISION"
+            exit 1
+          fi
+          
+          echo "receipt_id=$RECEIPT_ID" >> $GITHUB_OUTPUT
+          echo "Authorization granted: $RECEIPT_ID"
+
+  deploy:
+    needs: authorize
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Deploy Application
+        env:
+          TG_RECEIPT_ID: ${{ needs.authorize.outputs.receipt_id }}
+        run: |
+          echo "Deploying with receipt: $TG_RECEIPT_ID"
+          <span class="comment"># Your deployment commands here</span></pre>
+        </div>
+      </section>
+
+      <!-- Terraform Example -->
+      <section id="terraform-gate" class="pattern-section">
+        <p class="section-label">// TERRAFORM</p>
+        <h2>Terraform Pre-Apply Gate</h2>
+        
+        <div class="example-code-preview">
+          <div class="example-code-header">
+            <span class="example-code-title">authorization.tf</span>
+            <span class="example-code-label">HCL</span>
+          </div>
+          <pre><span class="comment"># Request TrigGuard authorization before infrastructure changes</span>
+
+data "http" "trigguard_auth" {
+  url    = "https://api.trigguard.com/execute"
+  method = "POST"
+
+  request_headers = {
+    Authorization = "Bearer ${var.trigguard_api_key}"
+    Content-Type  = "application/json"
+  }
+
+  request_body = jsonencode({
+    surface = "infra.terraform"
+    action  = "apply"
+    context = {
+      workspace   = terraform.workspace
+      environment = var.environment
+      actor       = var.actor
+    }
+  })
+}
+
+locals {
+  auth_response = jsondecode(data.http.trigguard_auth.response_body)
+  authorized    = local.auth_response.decision == "PERMIT"
+}
+
+<span class="comment"># Fail if not authorized</span>
+resource "null_resource" "authorization_check" {
+  count = local.authorized ? 0 : 1
+
+  provisioner "local-exec" {
+    command = "echo 'TrigGuard authorization denied' && exit 1"
+  }
+}
+
+output "receipt_id" {
+  value       = local.auth_response.receipt_id
+  description = "TrigGuard authorization receipt"
+}</pre>
+        </div>
+      </section>
+
+      <!-- REST API Example -->
+      <section id="rest-api" class="pattern-section">
+        <p class="section-label">// REST API</p>
+        <h2>Direct API Integration</h2>
+        
+        <div class="pattern-grid">
+          <div class="pattern-card">
+            <h4>Python</h4>
+            <p style="margin-bottom: 12px;">Using the requests library:</p>
+            <div class="example-code-preview" style="margin: 0;">
+              <pre style="font-size: 0.75rem; padding: 12px;">import requests
+
+response = requests.post(
+    "https://api.trigguard.com/execute",
+    headers={
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json"
+    },
+    json={
+        "surface": "deploy.release",
+        "action": "promote"
+    }
+)
+
+if response.json()["decision"] == "PERMIT":
+    # Proceed with action
+    pass</pre>
+            </div>
+          </div>
+          
+          <div class="pattern-card">
+            <h4>Node.js</h4>
+            <p style="margin-bottom: 12px;">Using fetch:</p>
+            <div class="example-code-preview" style="margin: 0;">
+              <pre style="font-size: 0.75rem; padding: 12px;">const response = await fetch(
+  'https://api.trigguard.com/execute',
+  {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${apiKey}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      surface: 'deploy.release',
+      action: 'promote'
+    })
+  }
+);
+
+const { decision } = await response.json();
+if (decision === 'PERMIT') {
+  // Proceed
+}</pre>
+            </div>
+          </div>
+          
+          <div class="pattern-card">
+            <h4>Go</h4>
+            <p style="margin-bottom: 12px;">Using net/http:</p>
+            <div class="example-code-preview" style="margin: 0;">
+              <pre style="font-size: 0.75rem; padding: 12px;">req, _ := http.NewRequest(
+  "POST",
+  "https://api.trigguard.com/execute",
+  bytes.NewBuffer(payload),
+)
+req.Header.Set("Authorization", 
+  "Bearer "+apiKey)
+req.Header.Set("Content-Type", 
+  "application/json")
+
+resp, _ := client.Do(req)</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CLI Example -->
+      <section id="cli-pattern" class="pattern-section">
+        <p class="section-label">// SHELL</p>
+        <h2>CLI Integration Pattern</h2>
+        
+        <div class="example-code-preview">
+          <div class="example-code-header">
+            <span class="example-code-title">authorize.sh</span>
+            <span class="example-code-label">BASH</span>
+          </div>
+          <pre>#!/bin/bash
+set -euo pipefail
+
+<span class="comment"># TrigGuard authorization wrapper</span>
+<span class="comment"># Usage: ./authorize.sh &lt;surface&gt; &lt;action&gt;</span>
+
+SURFACE="${1:?Surface required}"
+ACTION="${2:-default}"
+
+RESPONSE=$(curl -sf \
+  -H "Authorization: Bearer $TG_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d "{\"surface\": \"$SURFACE\", \"action\": \"$ACTION\"}" \
+  https://api.trigguard.com/execute)
+
+DECISION=$(echo "$RESPONSE" | jq -r '.decision')
+RECEIPT_ID=$(echo "$RESPONSE" | jq -r '.receipt_id')
+
+case "$DECISION" in
+  PERMIT)
+    echo "[TG] Authorized: $RECEIPT_ID"
+    export TG_RECEIPT_ID="$RECEIPT_ID"
+    exit 0
+    ;;
+  BLOCK)
+    REASON=$(echo "$RESPONSE" | jq -r '.reason')
+    echo "[TG] Blocked: $REASON" >&2
+    exit 1
+    ;;
+  *)
+    echo "[TG] Failed: $DECISION" >&2
+    exit 2
+    ;;
+esac</pre>
+        </div>
+      </section>
+
+      <!-- SDK Notice -->
+      <div class="sdk-notice">
+        <span class="sdk-notice-icon">→</span>
+        <div class="sdk-notice-content">
+          <h4>Client Libraries</h4>
+          <p>Official client libraries for JavaScript, Python, Go, and Ruby are planned. The patterns above represent the current recommended integration approach via REST API.</p>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-col">
+          <span class="footer-label">Protocol</span>
+          <a href="/protocol">Overview</a>
+          <a href="/architecture">Architecture</a>
+          <a href="/docs">Documentation</a>
+          <a href="/api">API Reference</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-label">Resources</span>
+          <a href="/examples">Examples</a>
+          <a href="/pricing">Pricing</a>
+          <a href="/changelog">Changelog</a>
+          <a href="/status">Status</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-label">Company</span>
+          <a href="/security">Security</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/contact">Contact</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-label">Contact</span>
+          <a href="mailto:security@trigguardai.com">security@trigguardai.com</a>
+          <a href="mailto:legal@trigguardai.com">legal@trigguardai.com</a>
+          <a href="mailto:abuse@trigguardai.com">abuse@trigguardai.com</a>
+          <a href="mailto:press@trigguardai.com">press@trigguardai.com</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 TrigGuard AI Ltd.</span>
+        <span class="footer-notice">This site does not use tracking cookies or analytics.</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

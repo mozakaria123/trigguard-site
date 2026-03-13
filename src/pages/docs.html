@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>TrigGuard Docs — Protocol Documentation</title>
+  <meta name="description" content="TrigGuard protocol documentation. Quick start, API reference, authorization surfaces, receipt verification, key discovery, and integration guides.">
+
+  <link rel="icon" type="image/x-icon" href="/favicon/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png">
+  <meta name="theme-color" content="#050505">
+  <link rel="canonical" href="https://trigguardai.com/docs">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://trigguardai.com/docs">
+  <meta property="og:title" content="TrigGuard Docs — Protocol Documentation">
+  <meta property="og:description" content="Protocol documentation. API reference, verification, key discovery, integration guides.">
+  <meta property="og:image" content="https://trigguardai.com/og/docs.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TrigGuard Docs — Protocol Documentation">
+  <meta name="twitter:description" content="Protocol documentation. API reference, verification, key discovery.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-mono/style.css" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/main.css">
+  <style>
+    .docs-grid {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      margin-top: 48px;
+    }
+    @media (max-width: 900px) {
+      .docs-grid {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+    }
+    .docs-sidebar {
+      position: sticky;
+      top: 100px;
+      align-self: start;
+    }
+    .docs-nav-section {
+      margin-bottom: 32px;
+    }
+    .docs-nav-label {
+      font-family: var(--mono);
+      font-size: 0.6875rem;
+      color: var(--steel);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      display: block;
+    }
+    .docs-nav-links {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .docs-nav-links li {
+      margin-bottom: 8px;
+    }
+    .docs-nav-links a {
+      font-family: var(--mono);
+      font-size: 0.8125rem;
+      color: var(--steel);
+      text-decoration: none;
+      display: block;
+      padding: 6px 0;
+      transition: color 0.15s;
+    }
+    .docs-nav-links a:hover {
+      color: var(--white);
+    }
+    .docs-nav-links a.active {
+      color: var(--signal);
+    }
+    .docs-content h2 {
+      font-size: 1.125rem;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .docs-section {
+      margin-bottom: 64px;
+    }
+    .docs-card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1px;
+      background: var(--line);
+      border: 1px solid var(--line);
+      margin-top: 24px;
+    }
+    .docs-card {
+      background: var(--foundation);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+    }
+    .docs-card:hover {
+      background: var(--panel);
+    }
+    .docs-card-label {
+      font-family: var(--mono);
+      font-size: 0.6875rem;
+      color: var(--signal);
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+    .docs-card h3 {
+      font-size: 1rem;
+      margin-bottom: 8px;
+      text-transform: none;
+      letter-spacing: -0.02em;
+    }
+    .docs-card h3 a {
+      color: var(--white);
+      text-decoration: none;
+    }
+    .docs-card h3 a:hover {
+      color: var(--signal);
+    }
+    .docs-card p {
+      font-size: 0.875rem;
+      color: var(--steel);
+      margin: 0;
+      flex: 1;
+    }
+    .quickstart-block {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 32px;
+      margin-bottom: 48px;
+    }
+    .quickstart-step {
+      display: flex;
+      gap: 24px;
+      margin-bottom: 24px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--line);
+    }
+    .quickstart-step:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .quickstart-num {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--signal);
+      flex-shrink: 0;
+      width: 24px;
+    }
+    .quickstart-content {
+      flex: 1;
+    }
+    .quickstart-content h4 {
+      font-size: 0.9375rem;
+      margin-bottom: 8px;
+      text-transform: none;
+      letter-spacing: -0.01em;
+    }
+    .quickstart-content p {
+      font-size: 0.875rem;
+      margin-bottom: 12px;
+    }
+    .quickstart-code {
+      background: var(--foundation);
+      padding: 12px 16px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--white);
+      border-radius: 4px;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="container">
+      <div class="logo-container">
+        <a href="/">
+          <img src="/images/logo.png" alt="TrigGuard" width="36" height="36" class="logo-img">
+        </a>
+        <div class="logo-meta">
+          <span class="logo-name">TRIGGUARD</span>
+          <span class="logo-divider"></span>
+          <span class="logo-rev">DOCS</span>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="/">home</a>
+        <a href="/protocol">protocol</a>
+        <a href="/architecture">architecture</a>
+        <a href="/docs" class="active">docs</a>
+        <a href="/verify">verify</a>
+        <a href="/pricing">pricing</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>Documentation</h1>
+      <p>Protocol specifications, API reference, integration guides. Everything to integrate TrigGuard execution authorization.</p>
+    </div>
+  </section>
+
+  <main class="page-content">
+    <div class="container">
+      <div class="docs-grid">
+        
+        <aside class="docs-sidebar">
+          <div class="docs-nav-section">
+            <span class="docs-nav-label">Getting Started</span>
+            <ul class="docs-nav-links">
+              <li><a href="#quickstart" class="active">Quick Start</a></li>
+              <li><a href="/protocol">Protocol Overview</a></li>              <li><a href=\"/architecture\">System Architecture</a></li>              <li><a href="/api">API Reference</a></li>
+            </ul>
+          </div>
+          <div class="docs-nav-section">
+            <span class="docs-nav-label">Protocol Specs</span>
+            <ul class="docs-nav-links">
+              <li><a href="/docs/protocol/TG-EXECUTION-AUTH-01">TG-EXECUTION-AUTH-01</a></li>
+              <li><a href="/docs/protocol/TG-RECEIPT-SCHEMA">TG-RECEIPT-SCHEMA</a></li>
+              <li><a href="/docs/protocol/TG-KEY-DISCOVERY">TG-KEY-DISCOVERY</a></li>
+            </ul>
+          </div>
+          <div class="docs-nav-section">
+            <span class="docs-nav-label">Surfaces</span>
+            <ul class="docs-nav-links">
+              <li><a href="/surfaces">Authorization Surfaces</a></li>
+              <li><a href="/surfaces#deploy">deploy.*</a></li>
+              <li><a href="/surfaces#infra">infra.*</a></li>
+              <li><a href="/surfaces#data">data.*</a></li>
+              <li><a href="/surfaces#secrets">secrets.*</a></li>
+            </ul>
+          </div>
+          <div class="docs-nav-section">
+            <span class="docs-nav-label">Verification</span>
+            <ul class="docs-nav-links">
+              <li><a href="/verify">Verify Receipt</a></li>
+              <li><a href="/docs/protocol/TG-KEY-DISCOVERY">Key Discovery</a></li>
+            </ul>
+          </div>
+          <div class="docs-nav-section">
+            <span class="docs-nav-label">Integrations</span>
+            <ul class="docs-nav-links">
+              <li><a href="/examples">Examples Index</a></li>
+              <li><a href="/examples#github-actions">GitHub Actions</a></li>
+              <li><a href="/examples#terraform">Terraform</a></li>
+              <li><a href="/examples#api">REST API</a></li>
+            </ul>
+          </div>
+        </aside>
+
+        <div class="docs-content">
+          
+          <section class="docs-section" id="quickstart">
+            <p class="section-label">// QUICK START</p>
+            <h2>Integrate in 3 Steps</h2>
+            
+            <div class="quickstart-block">
+              <div class="quickstart-step">
+                <span class="quickstart-num">01</span>
+                <div class="quickstart-content">
+                  <h4>Get API Key</h4>
+                  <p>Request access to receive your TG_API_KEY for authorization requests.</p>
+                  <div class="quickstart-code">export TG_API_KEY="tg_live_..."</div>
+                </div>
+              </div>
+              
+              <div class="quickstart-step">
+                <span class="quickstart-num">02</span>
+                <div class="quickstart-content">
+                  <h4>Call POST /execute</h4>
+                  <p>Request authorization before any irreversible operation.</p>
+                  <div class="quickstart-code">curl https://api.trigguard.com/execute \
+  -H "Authorization: Bearer $TG_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"surface": "deploy.release", "action": "promote"}'</div>
+                </div>
+              </div>
+              
+              <div class="quickstart-step">
+                <span class="quickstart-num">03</span>
+                <div class="quickstart-content">
+                  <h4>Check Decision, Store Receipt</h4>
+                  <p>If decision is PERMIT, proceed. Store the receipt for audit trail.</p>
+                  <div class="quickstart-code">{ "decision": "PERMIT", "receipt_id": "rcpt_...", "signature": "ed25519:..." }</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="docs-section" id="concepts">
+            <p class="section-label">// CORE CONCEPTS</p>
+            <h2>Protocol Reference</h2>
+            
+            <div class="docs-card-grid">
+              <div class="docs-card">
+                <span class="docs-card-label">SPEC</span>
+                <h3><a href="/docs/protocol/TG-EXECUTION-AUTH-01">TG-EXECUTION-AUTH-01</a></h3>
+                <p>Execution Authorization Protocol. POST /execute endpoint, request format, decision types.</p>
+              </div>
+              <div class="docs-card">
+                <span class="docs-card-label">SPEC</span>
+                <h3><a href="/docs/protocol/TG-RECEIPT-SCHEMA">TG-RECEIPT-SCHEMA</a></h3>
+                <p>Receipt schema specification. Field definitions, signature format, expiry semantics.</p>
+              </div>
+              <div class="docs-card">
+                <span class="docs-card-label">SPEC</span>
+                <h3><a href="/docs/protocol/TG-KEY-DISCOVERY">TG-KEY-DISCOVERY</a></h3>
+                <p>Key discovery protocol. /.well-known/trigguard/keys.json, key rotation, verification.</p>
+              </div>
+              <div class="docs-card">
+                <span class="docs-card-label">REFERENCE</span>
+                <h3><a href="/api">API Reference</a></h3>
+                <p>Complete API documentation. Endpoints, parameters, responses, error codes.</p>
+              </div>
+              <div class="docs-card">
+                <span class="docs-card-label">REFERENCE</span>
+                <h3><a href="/surfaces">Authorization Surfaces</a></h3>
+                <p>Surface taxonomy. deploy.*, infra.*, data.*, secrets.* naming conventions.</p>
+              </div>
+              <div class="docs-card">
+                <span class="docs-card-label">REFERENCE</span>
+                <h3><a href="/verify">Receipt Verification</a></h3>
+                <p>Offline verification. Ed25519 signature validation, key discovery integration.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="docs-section" id="integrations">
+            <p class="section-label">// INTEGRATION GUIDES</p>
+            <h2>Platform Integration</h2>
+            
+            <div class="docs-card-grid">
+              <div class="docs-card">
+                <span class="docs-card-label">CI/CD</span>
+                <h3><a href="/examples#github-actions">GitHub Actions</a></h3>
+                <p>Add authorization gates to GitHub workflows. Block deploys that fail policy.</p>
+              </div>
+              <div class="docs-card">
+                <span class="docs-card-label">INFRASTRUCTURE</span>
+                <h3><a href="/examples#terraform">Terraform</a></h3>
+                <p>Pre-apply authorization for infrastructure changes. External data source integration.</p>
+              </div>
+              <div class="docs-card">
+                <span class="docs-card-label">API</span>
+                <h3><a href="/examples#api">REST API</a></h3>
+                <p>Direct API integration. curl examples, client libraries, webhook patterns.</p>
+              </div>
+              <div class="docs-card">
+                <span class="docs-card-label">CLI</span>
+                <h3><a href="/examples#cli">Command Line</a></h3>
+                <p>CLI integration patterns. Shell scripts, local development, testing.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="docs-section" id="security">
+            <p class="section-label">// SECURITY MODEL</p>
+            <h2>Trust & Verification</h2>
+            
+            <p style="margin-bottom: 24px;">TrigGuard operates as a deterministic authorization boundary. No probabilistic reasoning. No learning from decisions. Every request produces a deterministic outcome that can be verified offline.</p>
+            
+            <div class="docs-card-grid">
+              <div class="docs-card">
+                <span class="docs-card-label">CRYPTOGRAPHY</span>
+                <h3><a href="/docs/protocol/TG-RECEIPT-SCHEMA#signatures">Ed25519 Signatures</a></h3>
+                <p>All receipts are signed with Ed25519. Keys are rotated regularly and published at well-known endpoints.</p>
+              </div>
+              <div class="docs-card">
+                <span class="docs-card-label">VERIFICATION</span>
+                <h3><a href="/verify">Offline Verification</a></h3>
+                <p>Receipts can be verified without network access. Fetch public keys once, verify forever.</p>
+              </div>
+              <div class="docs-card">
+                <span class="docs-card-label">SECURITY</span>
+                <h3><a href="/security">Security Policy</a></h3>
+                <p>Responsible disclosure, vulnerability reporting, key management principles.</p>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-col">
+          <span class="footer-label">Protocol</span>
+          <a href="/protocol">Overview</a>
+          <a href="/architecture">Architecture</a>
+          <a href="/docs">Documentation</a>
+          <a href="/api">API Reference</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-label">Resources</span>
+          <a href="/examples">Examples</a>
+          <a href="/pricing">Pricing</a>
+          <a href="/changelog">Changelog</a>
+          <a href="/status">Status</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-label">Company</span>
+          <a href="/security">Security</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/contact">Contact</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-label">Contact</span>
+          <a href="mailto:security@trigguardai.com">security@trigguardai.com</a>
+          <a href="mailto:legal@trigguardai.com">legal@trigguardai.com</a>
+          <a href="mailto:abuse@trigguardai.com">abuse@trigguardai.com</a>
+          <a href="mailto:press@trigguardai.com">press@trigguardai.com</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 TrigGuard AI Ltd.</span>
+        <span class="footer-notice">This site does not use tracking cookies or analytics.</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

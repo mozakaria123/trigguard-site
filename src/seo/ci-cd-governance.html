@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>CI/CD Governance — Authorization Layer for Pipelines</title>
+  <meta name="description" content="Add governance to CI/CD pipelines. Authorize deploys, infra changes, and artifact publishing. Signed receipts for compliance. GitHub Actions, GitLab CI, CircleCI.">
+
+  <link rel="icon" type="image/x-icon" href="/favicon/favicon.ico">
+  <meta name="theme-color" content="#050505">
+  <link rel="canonical" href="https://trigguardai.com/ci-cd-governance">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://trigguardai.com/ci-cd-governance">
+  <meta property="og:title" content="CI/CD Governance — Authorization Layer for Pipelines">
+  <meta property="og:description" content="Add governance to CI/CD pipelines. Signed receipts for every execution.">
+  <meta property="og:image" content="https://trigguardai.com/og/ci-cd-governance.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-mono/style.css" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/main.css">
+</head>
+<body>
+
+  <header class="header">
+    <div class="container">
+      <div class="logo-container">
+        <a href="/">
+          <img src="/images/logo.png" alt="TrigGuard" width="36" height="36" class="logo-img">
+        </a>
+        <div class="logo-meta">
+          <span class="logo-name">TRIGGUARD</span>
+          <span class="logo-divider"></span>
+          <span class="logo-rev">CI_CD_GOV</span>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="/">home</a>
+        <a href="/protocol">protocol</a>
+        <a href="/architecture">architecture</a>
+        <a href="/docs">docs</a>
+        <a href="/verify">verify</a>
+        <a href="/pricing">pricing</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>CI/CD Governance</h1>
+      <p>Add authorization gates to your pipelines. Every critical action gets a signed receipt.</p>
+    </div>
+  </section>
+
+  <main class="page-content">
+    <div class="container">
+
+      <section class="section" style="padding: 60px 0; background: transparent; border-top: none;">
+        <h2>Pipelines Execute Critical Actions</h2>
+        <p>Your CI/CD system deploys to production, applies infrastructure changes, publishes artifacts, and accesses secrets. These are high-risk, often irreversible actions.</p>
+        <p style="margin-top: 16px;">TrigGuard adds a governance layer to your pipelines. Authorization happens at runtime, with cryptographic proof of every decision.</p>
+      </section>
+
+      <section class="section" style="padding: 80px 0;">
+        <h2>Platform Support</h2>
+
+        <div class="spec-grid" style="margin-top: 40px;">
+          <div class="spec-item">
+            <h3>GitHub Actions</h3>
+            <p>Native Action with OIDC authentication. Works with workflow artifacts and matrix builds.</p>
+          </div>
+          <div class="spec-item">
+            <h3>GitLab CI</h3>
+            <p>Pipeline integration with Job tokens. Works with protected environments.</p>
+          </div>
+          <div class="spec-item">
+            <h3>CircleCI</h3>
+            <p>Orb integration with context-based secrets management.</p>
+          </div>
+          <div class="spec-item">
+            <h3>Jenkins</h3>
+            <p>Pipeline library integration. Works with declarative and scripted pipelines.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" style="padding: 80px 0;">
+        <h2>What to Govern</h2>
+
+        <div class="system-matrix" style="margin-top: 32px;">
+          <div class="matrix-row">
+            <span class="matrix-label">deploy.release</span>
+            <span class="matrix-value">Production deployments, release promotions</span>
+          </div>
+          <div class="matrix-row">
+            <span class="matrix-label">infra.apply</span>
+            <span class="matrix-value">Terraform, Pulumi, CloudFormation changes</span>
+          </div>
+          <div class="matrix-row">
+            <span class="matrix-label">artifact.publish</span>
+            <span class="matrix-value">npm publish, docker push, registry uploads</span>
+          </div>
+          <div class="matrix-row">
+            <span class="matrix-label">secrets.access</span>
+            <span class="matrix-value">Vault reads, KMS decryption, credential retrieval</span>
+          </div>
+          <div class="matrix-row">
+            <span class="matrix-label">database.migrate</span>
+            <span class="matrix-value">Schema changes, data migrations</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" style="padding: 80px 0;">
+        <h2>GitHub Actions Example</h2>
+
+        <div class="code-example" style="margin-top: 32px;">
+          <pre><code>name: Protected Deploy
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: TrigGuard Authorization
+        id: auth
+        uses: trigguard/authorize@v1
+        with:
+          api-key: ${{ secrets.TRIGGUARD_API_KEY }}
+          surface: deploy.release
+          action: deploy-production
+
+      - name: Deploy
+        if: steps.auth.outputs.decision == 'PERMIT'
+        run: |
+          echo "Authorized by: ${{ steps.auth.outputs.receipt_id }}"
+          ./deploy.sh
+
+      - name: Store Receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: trigguard-receipt
+          path: ${{ steps.auth.outputs.receipt_path }}</code></pre>
+        </div>
+      </section>
+
+      <section class="section" style="padding: 80px 0;">
+        <h2>Compliance & Audit</h2>
+        <p>Every pipeline execution that touches a protected surface produces a signed receipt. Store receipts as artifacts. Verify them during audits.</p>
+
+        <div class="spec-grid" style="margin-top: 40px;">
+          <div class="spec-item">
+            <h3>SOC 2</h3>
+            <p>Demonstrate change management controls with cryptographic evidence.</p>
+          </div>
+          <div class="spec-item">
+            <h3>ISO 27001</h3>
+            <p>Document access control and authorization for system changes.</p>
+          </div>
+          <div class="spec-item">
+            <h3>FedRAMP</h3>
+            <p>Prove authorization for configuration changes to production systems.</p>
+          </div>
+          <div class="spec-item">
+            <h3>Internal Audit</h3>
+            <p>Answer "who authorized this change?" with verifiable proof.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" style="padding: 80px 0 120px;">
+        <h2>Add Governance to Your Pipeline</h2>
+        <p>Start protecting critical actions in your CI/CD system. Integration takes 10 minutes.</p>
+
+        <div class="hero-ctas" style="margin-top: 32px;">
+          <a href="/developers" class="cta-primary">Get Started</a>
+          <a href="/contact" class="cta-secondary">Request Access</a>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-logo">
+          <img src="/images/logo.png" alt="TrigGuard" width="28" height="28" class="logo-img">
+          <span>TrigGuard</span>
+        </div>
+      </div>
+      <div class="footer-columns">
+        <div class="footer-col">
+          <div class="footer-col-title">Product</div>
+          <a href="/">Home</a>
+          <a href="/protocol">Protocol</a>
+          <a href="/surfaces">Surfaces</a>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Use Cases</div>
+          <a href="/deployment-authorization">Deploy Authorization</a>
+          <a href="/infrastructure-change-approval">Infra Approval</a>
+          <a href="/ci-cd-governance">CI/CD Governance</a>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Company</div>
+          <a href="/contact">Contact</a>
+          <a href="mailto:contact@trigguardai.com">contact@trigguardai.com</a>
+        </div>
+      </div>
+      <div class="footer-info">
+        <p>&copy; 2026 TrigGuard AI Limited</p>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

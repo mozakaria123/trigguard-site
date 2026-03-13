@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>TrigGuard Architecture — System Design</title>
+  <meta name="description" content="TrigGuard system architecture. How the execution authorization protocol works internally. Authorization layer, cryptographic trust, deployment model.">
+
+  <link rel="icon" type="image/x-icon" href="/favicon/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png">
+  <meta name="theme-color" content="#050505">
+  <link rel="canonical" href="https://www.trigguardai.com/architecture">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.trigguardai.com/architecture">
+  <meta property="og:title" content="TrigGuard Architecture — System Design">
+  <meta property="og:description" content="System architecture. Authorization layer, cryptographic trust, deployment model.">
+  <meta property="og:image" content="https://www.trigguardai.com/og/architecture.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TrigGuard Architecture — System Design">
+  <meta name="twitter:description" content="System architecture. Authorization layer, cryptographic trust, deployment model.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-mono/style.css" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/main.css">
+  <style>
+    .arch-section {
+      margin-bottom: 80px;
+    }
+    .arch-section:last-child {
+      margin-bottom: 0;
+    }
+    .arch-section-label {
+      font-family: var(--mono);
+      font-size: 0.6875rem;
+      color: var(--signal);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      display: block;
+    }
+    .arch-section h2 {
+      font-size: 1.25rem;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+    .arch-section > p {
+      font-size: 0.9375rem;
+      color: var(--steel);
+      max-width: 680px;
+      margin-bottom: 32px;
+    }
+    .diagram-container {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 48px 32px;
+      overflow-x: auto;
+    }
+    .diagram-pre {
+      font-family: var(--mono);
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      color: var(--white);
+      margin: 0;
+      white-space: pre;
+    }
+    .diagram-pre .dim {
+      color: var(--steel);
+    }
+    .diagram-pre .highlight {
+      color: var(--signal);
+    }
+    .diagram-pre .label {
+      color: #888;
+    }
+    .flow-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1px;
+      background: var(--line);
+      border: 1px solid var(--line);
+    }
+    .flow-step {
+      background: var(--foundation);
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 24px;
+      padding: 24px;
+    }
+    @media (min-width: 768px) {
+      .flow-step {
+        grid-template-columns: 64px 200px 1fr;
+      }
+    }
+    .flow-step:hover {
+      background: var(--panel);
+    }
+    .flow-num {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--signal);
+    }
+    .flow-action {
+      font-family: var(--mono);
+      font-size: 0.8125rem;
+      color: var(--white);
+    }
+    .flow-desc {
+      font-size: 0.875rem;
+      color: var(--steel);
+    }
+    .component-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1px;
+      background: var(--line);
+      border: 1px solid var(--line);
+    }
+    .component-card {
+      background: var(--foundation);
+      padding: 28px 24px;
+    }
+    .component-card:hover {
+      background: var(--panel);
+    }
+    .component-name {
+      font-family: var(--mono);
+      font-size: 0.8125rem;
+      color: var(--signal);
+      margin-bottom: 12px;
+      display: block;
+    }
+    .component-card h3 {
+      font-size: 1rem;
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+      text-transform: none;
+    }
+    .component-card p {
+      font-size: 0.875rem;
+      color: var(--steel);
+      margin: 0;
+    }
+    .trust-block {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+    .trust-block h3 {
+      font-size: 0.9375rem;
+      margin-bottom: 12px;
+      text-transform: none;
+      letter-spacing: -0.01em;
+    }
+    .trust-block p {
+      font-size: 0.875rem;
+      color: var(--steel);
+      margin: 0;
+    }
+    .trust-block code {
+      font-family: var(--mono);
+      font-size: 0.8125rem;
+      background: var(--foundation);
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+    .deploy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+    }
+    .deploy-option {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 28px 24px;
+    }
+    .deploy-option:hover {
+      border-color: var(--steel);
+    }
+    .deploy-badge {
+      font-family: var(--mono);
+      font-size: 0.625rem;
+      color: var(--foundation);
+      background: var(--signal);
+      padding: 3px 8px;
+      border-radius: 2px;
+      letter-spacing: 0.05em;
+      margin-bottom: 16px;
+      display: inline-block;
+    }
+    .deploy-badge.planned {
+      background: var(--steel);
+    }
+    .deploy-option h3 {
+      font-size: 1rem;
+      margin-bottom: 10px;
+      text-transform: none;
+      letter-spacing: -0.01em;
+    }
+    .deploy-option p {
+      font-size: 0.875rem;
+      color: var(--steel);
+      margin: 0;
+    }
+    .code-inline {
+      font-family: var(--mono);
+      font-size: 0.8125rem;
+      background: var(--panel);
+      padding: 2px 6px;
+      border-radius: 3px;
+      color: var(--white);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="container">
+      <div class="logo-container">
+        <a href="/">
+          <img src="/images/logo.png" alt="TrigGuard" width="36" height="36" class="logo-img">
+        </a>
+        <div class="logo-meta">
+          <span class="logo-name">TRIGGUARD</span>
+          <span class="logo-divider"></span>
+          <span class="logo-rev">ARCHITECTURE</span>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="/">home</a>
+        <a href="/protocol">protocol</a>
+        <a href="/architecture" class="active">architecture</a>
+        <a href="/docs">docs</a>
+        <a href="/verify">verify</a>
+        <a href="/pricing">pricing</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>System Architecture</h1>
+      <p>TrigGuard sits between automation systems and irreversible execution surfaces, returning deterministic authorization decisions and cryptographically signed receipts.</p>
+    </div>
+  </section>
+
+  <main class="page-content">
+    <div class="container">
+
+      <!-- System Overview Diagram -->
+      <section class="arch-section" id="overview">
+        <span class="arch-section-label">System Overview</span>
+        <h2>Architecture Diagram</h2>
+        <p>The protocol creates a trust boundary between automation systems requesting execution and the surfaces where irreversible actions occur.</p>
+        
+        <div class="diagram-container">
+          <pre class="diagram-pre">
+<span class="dim">┌─────────────────────────────────────────────────────────────────────────────┐</span>
+<span class="dim">│</span>                         <span class="highlight">AUTOMATION SYSTEMS</span>                                 <span class="dim">│</span>
+<span class="dim">│</span>      GitHub Actions  •  Terraform  •  CI/CD  •  Internal Systems          <span class="dim">│</span>
+<span class="dim">└─────────────────────────────────────────────────────────────────────────────┘</span>
+                                      <span class="dim">│</span>
+                                      <span class="dim">│</span>  <span class="label">POST /execute</span>
+                                      <span class="dim">│</span>  <span class="label">{ action, context, metadata }</span>
+                                      <span class="dim">▼</span>
+<span class="dim">┌─────────────────────────────────────────────────────────────────────────────┐</span>
+<span class="dim">│</span>                    <span class="highlight">TRIGGUARD AUTHORIZATION LAYER</span>                          <span class="dim">│</span>
+<span class="dim">│</span>  ┌─────────────────┐   ┌─────────────────┐   ┌─────────────────┐          <span class="dim">│</span>
+<span class="dim">│</span>  │  Policy Engine  │ → │ Decision Engine │ → │Receipt Generator│          <span class="dim">│</span>
+<span class="dim">│</span>  └─────────────────┘   └─────────────────┘   └─────────────────┘          <span class="dim">│</span>
+<span class="dim">│</span>       <span class="label">evaluate</span>              <span class="label">deterministic</span>          <span class="label">Ed25519 sign</span>             <span class="dim">│</span>
+<span class="dim">└─────────────────────────────────────────────────────────────────────────────┘</span>
+                                      <span class="dim">│</span>
+                                      <span class="dim">│</span>  <span class="label">signed receipt</span>
+                                      <span class="dim">│</span>  <span class="label">{ decision, timestamp, signature }</span>
+                                      <span class="dim">▼</span>
+<span class="dim">┌─────────────────────────────────────────────────────────────────────────────┐</span>
+<span class="dim">│</span>                     <span class="highlight">CRYPTOGRAPHIC TRUST LAYER</span>                             <span class="dim">│</span>
+<span class="dim">│</span>  Ed25519 signatures  •  Key discovery  •  Offline verification            <span class="dim">│</span>
+<span class="dim">│</span>  GET /.well-known/trigguard/keys.json                                     <span class="dim">│</span>
+<span class="dim">└─────────────────────────────────────────────────────────────────────────────┘</span>
+                                      <span class="dim">│</span>
+                                      <span class="dim">│</span>  <span class="label">verified execution</span>
+                                      <span class="dim">▼</span>
+<span class="dim">┌─────────────────────────────────────────────────────────────────────────────┐</span>
+<span class="dim">│</span>                         <span class="highlight">EXECUTION SURFACES</span>                                <span class="dim">│</span>
+<span class="dim">│</span>                                                                             <span class="dim">│</span>
+<span class="dim">│</span>     deploy.release    infra.apply    database.migrate    secrets.access   <span class="dim">│</span>
+<span class="dim">│</span>     model.deploy      data.export    config.update       billing.charge   <span class="dim">│</span>
+<span class="dim">│</span>                                                                             <span class="dim">│</span>
+<span class="dim">└─────────────────────────────────────────────────────────────────────────────┘</span>
+</pre>
+        </div>
+      </section>
+
+      <!-- Execution Flow -->
+      <section class="arch-section" id="flow">
+        <span class="arch-section-label">Request Lifecycle</span>
+        <h2>Execution Flow</h2>
+        <p>Every authorization request follows a deterministic path through the system. The same inputs always produce the same decision.</p>
+        
+        <div class="flow-grid">
+          <div class="flow-step">
+            <span class="flow-num">01</span>
+            <span class="flow-action">Request</span>
+            <span class="flow-desc">Automation system sends authorization request to <code class="code-inline">POST /execute</code> with action type, context, and metadata.</span>
+          </div>
+          <div class="flow-step">
+            <span class="flow-num">02</span>
+            <span class="flow-action">Policy Evaluation</span>
+            <span class="flow-desc">Policy engine evaluates request against configured rules, constraints, and safety boundaries.</span>
+          </div>
+          <div class="flow-step">
+            <span class="flow-num">03</span>
+            <span class="flow-action">Deterministic Decision</span>
+            <span class="flow-desc">Decision engine returns <code class="code-inline">APPROVED</code>, <code class="code-inline">DENIED</code>, or <code class="code-inline">ESCALATE</code>. Same inputs always produce same output.</span>
+          </div>
+          <div class="flow-step">
+            <span class="flow-num">04</span>
+            <span class="flow-action">Receipt Signing</span>
+            <span class="flow-desc">Authorization decision is packaged into a receipt and signed with Ed25519 private key.</span>
+          </div>
+          <div class="flow-step">
+            <span class="flow-num">05</span>
+            <span class="flow-action">Response</span>
+            <span class="flow-desc">Signed receipt returned to client. Contains decision, timestamp, context hash, and cryptographic signature.</span>
+          </div>
+          <div class="flow-step">
+            <span class="flow-num">06</span>
+            <span class="flow-action">Verification</span>
+            <span class="flow-desc">Client may verify receipt offline using public key from <code class="code-inline">/.well-known/trigguard/keys.json</code>.</span>
+          </div>
+          <div class="flow-step">
+            <span class="flow-num">07</span>
+            <span class="flow-action">Execution</span>
+            <span class="flow-desc">If decision is <code class="code-inline">APPROVED</code>, automation system proceeds with execution. Receipt serves as audit proof.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Core Components -->
+      <section class="arch-section" id="components">
+        <span class="arch-section-label">System Modules</span>
+        <h2>Core Components</h2>
+        <p>The protocol is composed of discrete components with clear responsibilities and interfaces.</p>
+        
+        <div class="component-grid">
+          <div class="component-card">
+            <span class="component-name">authorization-api</span>
+            <h3>Authorization API</h3>
+            <p>REST endpoint accepting execution requests. Validates input schema, authenticates callers, routes to policy engine. Single entry point for all authorization decisions.</p>
+          </div>
+          <div class="component-card">
+            <span class="component-name">policy-engine</span>
+            <h3>Policy Engine</h3>
+            <p>Evaluates requests against configured rules. Supports action-based policies, context constraints, time windows, and escalation triggers. Stateless evaluation.</p>
+          </div>
+          <div class="component-card">
+            <span class="component-name">decision-engine</span>
+            <h3>Decision Engine</h3>
+            <p>Deterministic decision logic. Given policy evaluation results, produces consistent authorization decision. No randomness, no external state dependency.</p>
+          </div>
+          <div class="component-card">
+            <span class="component-name">receipt-generator</span>
+            <h3>Receipt Generator</h3>
+            <p>Packages authorization decision into structured receipt. Signs with Ed25519 private key. Includes timestamp, context hash, decision, and cryptographic signature.</p>
+          </div>
+          <div class="component-card">
+            <span class="component-name">key-discovery</span>
+            <h3>Key Discovery Service</h3>
+            <p>Serves public verification keys at <code class="code-inline">/.well-known/trigguard/keys.json</code>. Supports key rotation with validity periods. Enables offline verification.</p>
+          </div>
+          <div class="component-card">
+            <span class="component-name">verification-layer</span>
+            <h3>Verification Layer</h3>
+            <p>Client-side library for receipt verification. Fetches public keys, validates signatures, checks expiration. Works offline after initial key fetch.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cryptographic Trust Model -->
+      <section class="arch-section" id="trust">
+        <span class="arch-section-label">Security Model</span>
+        <h2>Cryptographic Trust</h2>
+        <p>TrigGuard uses cryptographic primitives to create verifiable, tamper-evident authorization records that work without network connectivity.</p>
+        
+        <div class="trust-block">
+          <h3>Signed Receipts</h3>
+          <p>Every authorization decision produces a signed receipt. The receipt contains the decision, timestamp, action context hash, and an Ed25519 signature. Receipts cannot be forged or modified without detection. They serve as cryptographic proof that a specific authorization decision was made at a specific time.</p>
+        </div>
+        
+        <div class="trust-block">
+          <h3>Ed25519 Signatures</h3>
+          <p>The protocol uses Ed25519 elliptic curve signatures. 256-bit security level. Fast signing and verification. Small key and signature sizes. Deterministic signature generation prevents timing attacks. Public keys are 32 bytes, signatures are 64 bytes.</p>
+        </div>
+        
+        <div class="trust-block">
+          <h3>Key Discovery</h3>
+          <p>Public verification keys are served at a well-known URL: <code>/.well-known/trigguard/keys.json</code>. Keys include validity periods for rotation support. Clients cache keys and verify receipts locally. The discovery endpoint follows RFC 8615 conventions.</p>
+        </div>
+        
+        <div class="trust-block">
+          <h3>Offline Verification</h3>
+          <p>Once a client has fetched the public key, receipts can be verified without network access. This enables air-gapped audit, local policy enforcement, and verification in disconnected environments. No callback to TrigGuard is required to validate a receipt.</p>
+        </div>
+        
+        <div class="trust-block">
+          <h3>Deterministic Execution Proof</h3>
+          <p>The combination of deterministic decision logic and cryptographic signing creates verifiable proof of authorization. Given the same inputs, the system always produces the same decision. The signed receipt proves this decision was made by a TrigGuard-controlled private key.</p>
+        </div>
+      </section>
+
+      <!-- Deployment Model -->
+      <section class="arch-section" id="deployment">
+        <span class="arch-section-label">Infrastructure</span>
+        <h2>Deployment Model</h2>
+        <p>TrigGuard supports multiple deployment configurations depending on security requirements and infrastructure constraints.</p>
+        
+        <div class="deploy-grid">
+          <div class="deploy-option">
+            <span class="deploy-badge">AVAILABLE</span>
+            <h3>TrigGuard Cloud</h3>
+            <p>Hosted authorization service. API access via <code class="code-inline">api.trigguardai.com</code>. Managed key infrastructure, automatic rotation, high availability. Fastest path to integration.</p>
+          </div>
+          <div class="deploy-option">
+            <span class="deploy-badge">AVAILABLE</span>
+            <h3>CI/CD Integration</h3>
+            <p>GitHub Actions, GitLab CI, Jenkins, CircleCI. Authorization checks integrated directly into deployment pipelines. Blocks or gates execution based on policy decisions.</p>
+          </div>
+          <div class="deploy-option">
+            <span class="deploy-badge">AVAILABLE</span>
+            <h3>API Gateway Layer</h3>
+            <p>Deploy as middleware in API gateway. Intercepts requests to protected endpoints. Returns authorization decision before request reaches backend services.</p>
+          </div>
+          <div class="deploy-option">
+            <span class="deploy-badge planned">PLANNED</span>
+            <h3>Self-Hosted Runtime</h3>
+            <p>On-premises deployment for enterprises requiring full control. Private key management, custom policy engine, air-gapped operation. Contact for enterprise discussion.</p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-col">
+          <span class="footer-label">Protocol</span>
+          <a href="/protocol">Overview</a>
+          <a href="/architecture">Architecture</a>
+          <a href="/docs">Documentation</a>
+          <a href="/api">API Reference</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-label">Resources</span>
+          <a href="/examples">Examples</a>
+          <a href="/pricing">Pricing</a>
+          <a href="/changelog">Changelog</a>
+          <a href="/status">Status</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-label">Company</span>
+          <a href="/security">Security</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/contact">Contact</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-label">Contact</span>
+          <a href="mailto:security@trigguardai.com">security@trigguardai.com</a>
+          <a href="mailto:legal@trigguardai.com">legal@trigguardai.com</a>
+          <a href="mailto:abuse@trigguardai.com">abuse@trigguardai.com</a>
+          <a href="mailto:press@trigguardai.com">press@trigguardai.com</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 TrigGuard AI Ltd.</span>
+        <span class="footer-notice">This site does not use tracking cookies or analytics.</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

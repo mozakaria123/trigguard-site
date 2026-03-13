@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TG-KEY-DISCOVERY — TrigGuard Key Management Specification</title>
+  <meta name="description" content="Formal specification for TrigGuard key discovery and management. Well-known endpoint, key lifecycle, rotation procedures, and client implementation.">
+  
+  <link rel="icon" type="image/x-icon" href="/favicon/favicon.ico">
+  <link rel="canonical" href="https://trigguardai.com/docs/protocol/TG-KEY-DISCOVERY">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-mono/style.css" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/main.css">
+  <style>
+    .spec-doc { max-width: 800px; margin: 0 auto; padding: 40px 20px 120px; }
+    .spec-header { border-bottom: 1px solid var(--steel); padding-bottom: 40px; margin-bottom: 40px; }
+    .spec-title { font-size: 2rem; font-weight: 600; color: var(--white); margin-bottom: 16px; }
+    .spec-subtitle { color: var(--steel); font-size: 1.125rem; margin-bottom: 24px; }
+    .spec-meta { display: flex; gap: 24px; flex-wrap: wrap; font-family: var(--mono); font-size: 0.875rem; color: var(--steel); }
+    .spec-meta-item { display: flex; gap: 8px; }
+    .spec-meta-label { color: var(--signal); }
+    .spec-section { margin-bottom: 48px; }
+    .spec-section h2 { font-size: 1.25rem; color: var(--white); margin-bottom: 16px; border-bottom: 1px solid var(--panel); padding-bottom: 8px; }
+    .spec-section h3 { font-size: 1rem; color: var(--white); margin: 24px 0 12px; }
+    .spec-section p { color: var(--steel); line-height: 1.7; margin-bottom: 16px; }
+    .spec-section ul, .spec-section ol { color: var(--steel); margin: 16px 0; padding-left: 24px; }
+    .spec-section li { margin-bottom: 8px; line-height: 1.6; }
+    .spec-table { width: 100%; border-collapse: collapse; margin: 16px 0 24px; font-size: 0.875rem; }
+    .spec-table th, .spec-table td { text-align: left; padding: 12px; border: 1px solid var(--panel); }
+    .spec-table th { background: var(--panel); color: var(--white); font-weight: 500; }
+    .spec-table td { color: var(--steel); }
+    .spec-table code { background: var(--foundation); padding: 2px 6px; border-radius: 3px; font-family: var(--mono); font-size: 0.8125rem; }
+    .spec-code { background: var(--panel); border: 1px solid #1a1a1a; border-radius: 6px; padding: 20px; margin: 16px 0 24px; overflow-x: auto; }
+    .spec-code pre { margin: 0; font-family: var(--mono); font-size: 0.8125rem; line-height: 1.6; color: var(--white); }
+    .spec-code .comment { color: var(--steel); }
+    .spec-diagram { background: var(--panel); border: 1px solid #1a1a1a; border-radius: 6px; padding: 24px; margin: 16px 0 24px; font-family: var(--mono); font-size: 0.8125rem; line-height: 1.5; color: var(--steel); white-space: pre; overflow-x: auto; }
+    .spec-nav { display: flex; gap: 16px; margin-top: 40px; padding-top: 40px; border-top: 1px solid var(--panel); }
+    .spec-nav a { color: var(--signal); text-decoration: none; font-family: var(--mono); font-size: 0.875rem; }
+    .spec-nav a:hover { text-decoration: underline; }
+    .spec-toc { background: var(--panel); border-radius: 6px; padding: 24px; margin-bottom: 40px; }
+    .spec-toc-title { font-size: 0.875rem; color: var(--steel); margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .spec-toc ol { margin: 0; padding-left: 20px; }
+    .spec-toc li { margin-bottom: 8px; }
+    .spec-toc a { color: var(--white); text-decoration: none; font-size: 0.875rem; }
+    .spec-toc a:hover { color: var(--signal); }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="container">
+      <div class="logo-container">
+        <a href="/"><img src="/images/logo.png" alt="TrigGuard" width="36" height="36" class="logo-img"></a>
+        <div class="logo-meta">
+          <span class="logo-name">TRIGGUARD</span>
+          <span class="logo-divider"></span>
+          <span class="logo-rev">KEY_DISCOVERY</span>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="/">home</a>
+        <a href="/protocol">protocol</a>
+        <a href="/architecture">architecture</a>
+        <a href="/docs" class="active">docs</a>
+        <a href="/verify">verify</a>
+        <a href="/pricing">pricing</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="spec-doc">
+    <div class="spec-header">
+      <h1 class="spec-title">TG-KEY-DISCOVERY</h1>
+      <p class="spec-subtitle">Key Discovery and Management Specification</p>
+      <div class="spec-meta">
+        <div class="spec-meta-item"><span class="spec-meta-label">Status:</span> Draft Standard</div>
+        <div class="spec-meta-item"><span class="spec-meta-label">Version:</span> 1.0.0</div>
+        <div class="spec-meta-item"><span class="spec-meta-label">Date:</span> 2026-03-13</div>
+        <div class="spec-meta-item"><span class="spec-meta-label">Extends:</span> TG-EXECUTION-AUTH-01</div>
+      </div>
+    </div>
+
+    <div class="spec-toc">
+      <div class="spec-toc-title">Contents</div>
+      <ol>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#endpoint">Well-Known Endpoint</a></li>
+        <li><a href="#schema">Response Schema</a></li>
+        <li><a href="#fields">Key Fields</a></li>
+        <li><a href="#lifecycle">Key Lifecycle</a></li>
+        <li><a href="#client">Client Implementation</a></li>
+        <li><a href="#examples">Examples</a></li>
+        <li><a href="#security">Security Considerations</a></li>
+        <li><a href="#conformance">Conformance</a></li>
+      </ol>
+    </div>
+
+    <div class="spec-section">
+      <h2>Abstract</h2>
+      <p>This document specifies the key discovery mechanism for TrigGuard Execution Receipts. Public keys used to verify receipt signatures are published at a well-known URL, enabling offline verification without runtime dependency on TrigGuard services.</p>
+    </div>
+
+    <div class="spec-section" id="overview">
+      <h2>1. Overview</h2>
+      <p>TrigGuard uses Ed25519 public-key cryptography for receipt signing. To verify signatures, clients need access to public keys. This specification defines:</p>
+      <ul>
+        <li>How keys are published</li>
+        <li>Key metadata format</li>
+        <li>Key rotation procedures</li>
+        <li>Caching recommendations</li>
+      </ul>
+    </div>
+
+    <div class="spec-section" id="endpoint">
+      <h2>2. Well-Known Endpoint</h2>
+      
+      <h3>2.1 URL</h3>
+      <div class="spec-code"><pre>GET /.well-known/trigguard/keys.json</pre></div>
+
+      <h3>2.2 Production URL</h3>
+      <div class="spec-code"><pre>https://api.trigguard.com/.well-known/trigguard/keys.json</pre></div>
+
+      <h3>2.3 Response Headers</h3>
+      <table class="spec-table">
+        <tr><th>Header</th><th>Value</th></tr>
+        <tr><td><code>Content-Type</code></td><td><code>application/json</code></td></tr>
+        <tr><td><code>Cache-Control</code></td><td><code>max-age=3600</code></td></tr>
+        <tr><td><code>Access-Control-Allow-Origin</code></td><td><code>*</code></td></tr>
+      </table>
+
+      <h3>2.4 Response Status</h3>
+      <table class="spec-table">
+        <tr><th>Status</th><th>Meaning</th></tr>
+        <tr><td>200</td><td>Success</td></tr>
+        <tr><td>503</td><td>Service unavailable</td></tr>
+      </table>
+    </div>
+
+    <div class="spec-section" id="schema">
+      <h2>3. Response Schema</h2>
+      
+      <h3>3.1 JSON Schema</h3>
+      <div class="spec-code"><pre>{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://trigguardai.com/schemas/keys.json",
+  "title": "TrigGuard Key Set",
+  "type": "object",
+  "required": ["keys", "issuer"],
+  "properties": {
+    "keys": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/key" }
+    },
+    "issuer": {
+      "type": "string",
+      "format": "uri"
+    },
+    "documentation": {
+      "type": "string",
+      "format": "uri"
+    }
+  },
+  "definitions": {
+    "key": {
+      "type": "object",
+      "required": ["key_id", "algorithm", "public_key", "status"],
+      "properties": {
+        "key_id": { "type": "string" },
+        "algorithm": { "type": "string", "enum": ["Ed25519"] },
+        "public_key": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "deprecated", "revoked"] },
+        "created_at": { "type": "string", "format": "date-time" },
+        "expires_at": { "type": "string", "format": "date-time" },
+        "deprecated_at": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}</pre></div>
+
+      <h3>3.2 Example Response</h3>
+      <div class="spec-code"><pre>{
+  "keys": [
+    {
+      "key_id": "tg_prod_02",
+      "algorithm": "Ed25519",
+      "public_key": "MCowBQYDK2VwAyEAn8j/xb4Df2vB1sP+pzRw3Y5kLfKm9vE7h8QaXcW2rD0=",
+      "status": "active",
+      "created_at": "2026-03-01T00:00:00Z",
+      "expires_at": "2026-06-01T00:00:00Z"
+    },
+    {
+      "key_id": "tg_prod_01",
+      "algorithm": "Ed25519",
+      "public_key": "MCowBQYDK2VwAyEAz7Y2xK4pE8vN3mJ1cR9wB6fT5hL2qS0nG8jD4aX1kM0=",
+      "status": "deprecated",
+      "created_at": "2026-01-01T00:00:00Z",
+      "expires_at": "2026-04-01T00:00:00Z",
+      "deprecated_at": "2026-03-01T00:00:00Z"
+    }
+  ],
+  "issuer": "https://api.trigguard.com",
+  "documentation": "https://trigguardai.com/protocol"
+}</pre></div>
+    </div>
+
+    <div class="spec-section" id="fields">
+      <h2>4. Key Fields</h2>
+      
+      <h3>4.1 key_id</h3>
+      <table class="spec-table">
+        <tr><th>Property</th><th>Value</th></tr>
+        <tr><td>Type</td><td>string</td></tr>
+        <tr><td>Format</td><td><code>tg_&lt;environment&gt;_&lt;sequence&gt;</code></td></tr>
+        <tr><td>Environment</td><td><code>prod</code>, <code>staging</code>, <code>dev</code></td></tr>
+      </table>
+      <p>Examples: <code>tg_prod_01</code>, <code>tg_prod_02</code>, <code>tg_staging_01</code></p>
+
+      <h3>4.2 algorithm</h3>
+      <table class="spec-table">
+        <tr><th>Property</th><th>Value</th></tr>
+        <tr><td>Type</td><td>string</td></tr>
+        <tr><td>Allowed Values</td><td><code>Ed25519</code></td></tr>
+      </table>
+      <p>Only Ed25519 is supported in this version of the specification.</p>
+
+      <h3>4.3 public_key</h3>
+      <table class="spec-table">
+        <tr><th>Property</th><th>Value</th></tr>
+        <tr><td>Type</td><td>string</td></tr>
+        <tr><td>Encoding</td><td>Base64 (RFC 4648)</td></tr>
+        <tr><td>Format</td><td>SubjectPublicKeyInfo (SPKI)</td></tr>
+      </table>
+
+      <h3>4.4 status</h3>
+      <table class="spec-table">
+        <tr><th>Status</th><th>Meaning</th><th>Verification</th></tr>
+        <tr><td><code>active</code></td><td>Current signing key</td><td>Accept signatures</td></tr>
+        <tr><td><code>deprecated</code></td><td>Previous key, still valid</td><td>Accept signatures</td></tr>
+        <tr><td><code>revoked</code></td><td>Compromised or retired</td><td>Reject signatures</td></tr>
+      </table>
+    </div>
+
+    <div class="spec-section" id="lifecycle">
+      <h2>5. Key Lifecycle</h2>
+      
+      <h3>5.1 States</h3>
+      <div class="spec-diagram">           create
+             │
+             ▼
+         ┌────────┐
+         │ active │
+         └───┬────┘
+             │ rotate
+             ▼
+        ┌───────────┐
+        │deprecated │
+        └─────┬─────┘
+              │ expire/revoke
+              ▼
+        ┌──────────┐
+        │ revoked  │
+        └──────────┘</div>
+
+      <h3>5.2 Rotation Schedule</h3>
+      <table class="spec-table">
+        <tr><th>Event</th><th>Timeline</th></tr>
+        <tr><td>New key created</td><td>Q1, Q2, Q3, Q4</td></tr>
+        <tr><td>Previous key deprecated</td><td>At new key creation</td></tr>
+        <tr><td>Deprecated key revoked</td><td>90 days after deprecation</td></tr>
+      </table>
+
+      <h3>5.3 Emergency Rotation</h3>
+      <p>In case of key compromise:</p>
+      <ol>
+        <li>New key created immediately</li>
+        <li>Compromised key revoked (not deprecated)</li>
+        <li>Alert published to status page</li>
+        <li>Affected receipts identified</li>
+      </ol>
+    </div>
+
+    <div class="spec-section" id="client">
+      <h2>6. Client Implementation</h2>
+      
+      <h3>6.1 Key Fetching</h3>
+      <p>Clients MUST:</p>
+      <ol>
+        <li>Request <code>/.well-known/trigguard/keys.json</code></li>
+        <li>Parse JSON response</li>
+        <li>Store keys locally</li>
+        <li>Handle HTTP errors gracefully</li>
+      </ol>
+
+      <h3>6.2 Caching</h3>
+      <p>Clients SHOULD:</p>
+      <ul>
+        <li>Cache keys for at least 1 hour</li>
+        <li>Refresh cache on signature verification failure</li>
+        <li>Store cache persistently for offline verification</li>
+      </ul>
+      <p>Clients MUST NOT:</p>
+      <ul>
+        <li>Cache keys indefinitely without refresh</li>
+        <li>Ignore key expiration</li>
+      </ul>
+
+      <h3>6.3 Key Selection</h3>
+      <p>When verifying a receipt:</p>
+      <ol>
+        <li>Extract <code>key_id</code> from receipt</li>
+        <li>Look up key in cached key set</li>
+        <li>If not found, refresh key cache</li>
+        <li>If still not found, verification fails</li>
+      </ol>
+
+      <h3>6.4 Status Validation</h3>
+      <table class="spec-table">
+        <tr><th>Key Status</th><th>Verification Action</th></tr>
+        <tr><td><code>active</code></td><td>Accept</td></tr>
+        <tr><td><code>deprecated</code></td><td>Accept</td></tr>
+        <tr><td><code>revoked</code></td><td>Reject</td></tr>
+        <tr><td>not found</td><td>Refresh cache, then reject if still not found</td></tr>
+      </table>
+    </div>
+
+    <div class="spec-section" id="examples">
+      <h2>7. Examples</h2>
+      
+      <h3>7.1 Fetching Keys (curl)</h3>
+      <div class="spec-code"><pre>curl -s https://api.trigguard.com/.well-known/trigguard/keys.json | jq</pre></div>
+
+      <h3>7.2 Key Lookup (Python)</h3>
+      <div class="spec-code"><pre>import requests
+import json
+
+def fetch_keys():
+    response = requests.get(
+        "https://api.trigguard.com/.well-known/trigguard/keys.json",
+        timeout=10
+    )
+    return response.json()
+
+def get_public_key(key_id):
+    keys = fetch_keys()
+    for key in keys["keys"]:
+        if key["key_id"] == key_id and key["status"] != "revoked":
+            return key["public_key"]
+    return None</pre></div>
+
+      <h3>7.3 Full Verification (Python)</h3>
+      <div class="spec-code"><pre>from nacl.signing import VerifyKey
+import base64
+import json
+
+def verify_receipt(receipt, keys):
+    <span class="comment"># Find key</span>
+    key_id = receipt["key_id"]
+    key_entry = next(
+        (k for k in keys["keys"] if k["key_id"] == key_id),
+        None
+    )
+    if not key_entry or key_entry["status"] == "revoked":
+        return False
+    
+    <span class="comment"># Decode public key (last 32 bytes of SPKI)</span>
+    spki = base64.b64decode(key_entry["public_key"])
+    public_key_bytes = spki[-32:]
+    
+    <span class="comment"># Construct payload</span>
+    payload = json.dumps({
+        "context_hash": receipt["context_hash"],
+        "decision": receipt["decision"],
+        "receipt_id": receipt["receipt_id"],
+        "surface": receipt["surface"],
+        "timestamp": receipt["timestamp"]
+    }, separators=(',', ':'), sort_keys=True)
+    
+    <span class="comment"># Verify</span>
+    signature = bytes.fromhex(receipt["signature"].replace("ed25519:", ""))
+    verify_key = VerifyKey(public_key_bytes)
+    try:
+        verify_key.verify(payload.encode(), signature)
+        return True
+    except:
+        return False</pre></div>
+    </div>
+
+    <div class="spec-section" id="security">
+      <h2>8. Security Considerations</h2>
+      
+      <h3>8.1 Transport Security</h3>
+      <p>Clients MUST:</p>
+      <ul>
+        <li>Use HTTPS for key fetching</li>
+        <li>Verify TLS certificates</li>
+        <li>Reject connections with invalid certificates</li>
+      </ul>
+
+      <h3>8.2 Key Pinning</h3>
+      <p>Organizations with strict security requirements MAY:</p>
+      <ul>
+        <li>Pin specific keys in configuration</li>
+        <li>Verify key hashes match expected values</li>
+        <li>Alert on unexpected key changes</li>
+      </ul>
+
+      <h3>8.3 Offline Operation</h3>
+      <p>For air-gapped environments:</p>
+      <ul>
+        <li>Keys can be distributed out-of-band</li>
+        <li>Local key stores must be updated manually</li>
+        <li>Document key hashes for manual verification</li>
+      </ul>
+    </div>
+
+    <div class="spec-section" id="conformance">
+      <h2>9. Conformance</h2>
+      <p>Implementations MUST:</p>
+      <ul>
+        <li>Support the JSON schema defined in Section 3</li>
+        <li>Respect key status (reject revoked keys)</li>
+        <li>Use HTTPS for key fetching</li>
+      </ul>
+      <p>Implementations SHOULD:</p>
+      <ul>
+        <li>Cache keys appropriately</li>
+        <li>Handle key rotation gracefully</li>
+        <li>Log key refresh events</li>
+      </ul>
+    </div>
+
+    <div class="spec-section">
+      <h2>References</h2>
+      <ul>
+        <li><a href="https://datatracker.ietf.org/doc/html/rfc8037" style="color: var(--signal);">RFC 8037</a> - CFRG Elliptic Curve Signatures in JOSE</li>
+        <li><a href="https://datatracker.ietf.org/doc/html/rfc5785" style="color: var(--signal);">RFC 5785</a> - Defining Well-Known URIs</li>
+        <li><a href="https://datatracker.ietf.org/doc/html/rfc8410" style="color: var(--signal);">RFC 8410</a> - Algorithm Identifiers for Ed25519</li>
+      </ul>
+    </div>
+
+    <div class="spec-nav">
+      <a href="/docs/protocol/TG-RECEIPT-SCHEMA">← TG-RECEIPT-SCHEMA</a>
+      <a href="/protocol">Back to Protocol</a>
+      <a href="/docs/protocol/TG-EXECUTION-AUTH-01">TG-EXECUTION-AUTH-01 →</a>
+    </div>
+
+    <p style="color: var(--steel); font-size: 0.75rem; margin-top: 40px; text-align: center;">
+      Copyright © 2026 TrigGuard AI Limited. UK Company No. 16597262.
+    </p>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-info">
+        <p>&copy; 2026 TrigGuard AI Limited · UK Co. 16597262</p>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
